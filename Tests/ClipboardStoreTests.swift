@@ -1,16 +1,21 @@
 import XCTest
 @testable import ItsypadCore
 
-final class ClipboardStoreTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class ClipboardStoreTests: XCTestCase {
     private var store: ClipboardStore!
     private var tempURL: URL!
 
     override func setUp() {
         super.setUp()
-        tempURL = FileManager.default.temporaryDirectory
+        let url = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)
             .appendingPathExtension("json")
-        store = ClipboardStore(persistenceURL: tempURL)
+        tempURL = url
+        // XCTest runs setUp on the main thread; the store is main-actor
+        // isolated, so it is built inside that isolation.
+        store = MainActor.assumeIsolated { ClipboardStore(persistenceURL: url) }
     }
 
     override func tearDown() {
@@ -18,6 +23,10 @@ final class ClipboardStoreTests: XCTestCase {
         store = nil
         super.tearDown()
     }
+}
+
+@MainActor
+extension ClipboardStoreTests {
 
     // MARK: - Init
 
@@ -198,4 +207,6 @@ final class ClipboardStoreTests: XCTestCase {
         }
         XCTAssertLessThanOrEqual(store.entries.count, 1000)
     }
+
+
 }

@@ -2,8 +2,15 @@ import UIKit
 import JavaScriptCore
 
 /// Lightweight highlight.js wrapper with proper compound CSS selector support.
-/// NOT thread-safe — caller must serialize access (e.g., via a serial DispatchQueue).
-class HighlightJS {
+///
+/// `nonisolated` on purpose: the module builds with main-actor isolation by
+/// default, but JavaScriptCore highlighting must run off the main actor.
+///
+/// NOT thread-safe — callers must serialize access. `shared` is only used from
+/// `EditorCoordinator`'s serial highlight queue, and `LanguageDetector` owns a
+/// separate instance that is only touched on the main actor; that confinement
+/// is what `@unchecked Sendable` states.
+nonisolated final class HighlightJS: @unchecked Sendable {
     static let shared = HighlightJS()
 
     private var hljs: JSValue?

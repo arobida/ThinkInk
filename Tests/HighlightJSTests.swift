@@ -2,15 +2,15 @@ import XCTest
 import UIKit
 @testable import ItsypadCore
 
-final class HighlightJSTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class HighlightJSTests: XCTestCase {
     private static let hljs: HighlightJS = {
         let h = HighlightJS()
         let loaded = h.loadTheme(named: "itsypad-dark.min")
         assert(loaded, "Failed to load itsypad-dark theme")
         return h
     }()
-
-    private let detector = LanguageDetector.shared
 
     // MARK: - Dark theme colors
 
@@ -31,6 +31,12 @@ final class HighlightJSTests: XCTestCase {
     private static let selClass  = "#a9dc76"
     private static let strong    = "#fc9867"
     private static let defaultFg = "#d4d4d4"
+}
+
+@MainActor
+extension HighlightJSTests {
+
+    private var detector: LanguageDetector { .shared }
 
     // MARK: - Helpers
 
@@ -322,4 +328,6 @@ final class HighlightJSTests: XCTestCase {
         let detected = detector.detect(text: text, name: nil, fileURL: nil)
         XCTAssertEqual(detected.lang, "plain", "Plain text was misdetected as \(detected.lang)")
     }
+
+
 }

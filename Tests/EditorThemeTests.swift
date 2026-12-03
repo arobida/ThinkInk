@@ -1,7 +1,13 @@
 import XCTest
 @testable import ItsypadCore
 
-final class EditorThemeTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class EditorThemeTests: XCTestCase {
+}
+
+@MainActor
+extension EditorThemeTests {
 
     // MARK: - Light preset
 
@@ -157,4 +163,6 @@ final class EditorThemeTests: XCTestCase {
         XCTAssertEqual(b1, b2, accuracy: accuracy, "Blue mismatch", file: file, line: line)
         XCTAssertEqual(a1, a2, accuracy: accuracy, "Alpha mismatch", file: file, line: line)
     }
+
+
 }

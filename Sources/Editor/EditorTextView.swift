@@ -6,9 +6,9 @@ final class EditorTextView: UITextView {
     /// deallocates and the view crashes on first layout.
     var ownedTextStorage: NSTextStorage?
 
-    var onTextChange: ((String) -> Void)?
-    var onCursorChange: ((Int) -> Void)?
-    var onEdgeSwipe: ((Int) -> Void)? // -1 = previous tab, +1 = next tab
+    var onTextChange: (@MainActor (String) -> Void)?
+    var onCursorChange: (@MainActor (Int) -> Void)?
+    var onEdgeSwipe: (@MainActor (Int) -> Void)? // -1 = previous tab, +1 = next tab
     private(set) var edgeGestures: [UIScreenEdgePanGestureRecognizer] = []
 
     var wrapsLines: Bool = true {
@@ -222,7 +222,7 @@ final class EditorTextView: UITextView {
         guard window != nil, Self.lastKeyboardFrame != .zero else { return }
         // Defer to the next runloop turn: at attach time this view's frames
         // are stale/zero, so the overlap must be computed after layout settles
-        DispatchQueue.main.async { [weak self] in
+        Task { [weak self] in
             guard let self, self.window != nil else { return }
             self.applyKeyboardOverlap(Self.lastKeyboardFrame)
             if self.contentInset.bottom > 0 {

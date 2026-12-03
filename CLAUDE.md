@@ -39,6 +39,7 @@ Lokalise config: `lokalise.yml` (gitignored). Copy from `lokalise.yml.example`.
 
 ## Conventions
 
+- Swift 6 language mode with approachable concurrency: `SWIFT_VERSION`, `SWIFT_APPROACHABLE_CONCURRENCY` and `SWIFT_DEFAULT_ACTOR_ISOLATION` in `project.yml` make everything main-actor isolated by default. Mark work that must leave the main actor `nonisolated` (see `HighlightJS`) instead of adding `@MainActor` everywhere.
 - Version in `project.yml`: `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`
 - European-style titles, not American Title Case
 - En dashes (–), not em dashes (—)

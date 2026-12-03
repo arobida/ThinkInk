@@ -68,8 +68,8 @@ class TabStore: ObservableObject {
     @Published var lastICloudSync: Date?
     @Published var fileSaveError: String?
 
-    private var saveDebounceWork: DispatchWorkItem?
-    private var languageDetectWork: [UUID: DispatchWorkItem] = [:]
+    private var saveDebounceTask: Task<Void, Never>?
+    private var languageDetectTasks: [UUID: Task<Void, Never>] = [:]
     private let sessionURL: URL
 
     var selectedTab: TabData? {
@@ -200,10 +200,11 @@ class TabStore: ObservableObject {
     }
 
     private func scheduleLanguageDetection(id: UUID, content: String, name: String?, fileURL: URL?) {
-        languageDetectWork[id]?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
-            self.languageDetectWork.removeValue(forKey: id)
+        languageDetectTasks[id]?.cancel()
+        languageDetectTasks[id] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let self else { return }
+            self.languageDetectTasks.removeValue(forKey: id)
             guard let index = self.tabs.firstIndex(where: { $0.id == id }),
                   !self.tabs[index].languageLocked else { return }
             let result = LanguageDetector.shared.detect(text: content, name: name, fileURL: fileURL)
@@ -225,8 +226,6 @@ class TabStore: ObservableObject {
                 }
             }
         }
-        languageDetectWork[id] = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
     }
 
     func updateLanguage(id: UUID, language: String) {
@@ -448,12 +447,12 @@ class TabStore: ObservableObject {
     // MARK: - Session persistence
 
     func scheduleSave() {
-        saveDebounceWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
+        saveDebounceTask?.cancel()
+        saveDebounceTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
             self?.saveSession()
         }
-        saveDebounceWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
     }
 
     func saveSession() {

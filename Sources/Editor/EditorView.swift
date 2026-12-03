@@ -1,7 +1,7 @@
 import SwiftUI
 
 private class EditorScrollWrapper: UIScrollView {
-    var onBoundsChange: (() -> Void)?
+    var onBoundsChange: (@MainActor () -> Void)?
     private var lastBoundsSize: CGSize = .zero
 
     override func layoutSubviews() {
@@ -124,7 +124,7 @@ struct EditorView: UIViewRepresentable {
 
             // Wire text changes to tab store (async to avoid publishing during view updates)
             textView.onTextChange = { [weak tabStore, weak coordinator] content in
-                DispatchQueue.main.async {
+                Task {
                     tabStore?.updateContent(id: tabID, content: content)
                     coordinator?.pendingLocalEdits -= 1
                 }
@@ -185,7 +185,7 @@ struct EditorView: UIViewRepresentable {
             ])
 
             // Auto-focus after layout
-            DispatchQueue.main.async {
+            Task {
                 textView.becomeFirstResponder()
             }
         }

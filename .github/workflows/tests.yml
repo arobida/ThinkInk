@@ -8,16 +8,33 @@ on:
 
 jobs:
   test:
-    runs-on: macos-15
+    # Swift 6 language mode with default main-actor isolation needs Xcode 26+
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          if [ -d /Applications/Xcode.app ]; then
+            XCODE=/Applications/Xcode.app
+          else
+            XCODE=$(ls -d /Applications/Xcode*.app | sort | tail -1)
+          fi
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
       - name: Install xcodegen
         run: brew install xcodegen
       - name: Generate Xcode project
         run: xcodegen generate
+      - name: Find an iPhone simulator
+        id: simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available \
+            | sed -n 's/^ *\(iPhone [^(]*[^ (]\) (.*/\1/p' | head -1)
+          echo "Using $DEVICE"
+          echo "device=$DEVICE" >> "$GITHUB_OUTPUT"
       - name: Run tests
         run: >
           xcodebuild test -scheme Itsypad
-          -destination 'platform=iOS Simulator,name=iPhone 17'
+          -destination 'platform=iOS Simulator,name=${{ steps.simulator.outputs.device }}'
           -quiet
           CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO

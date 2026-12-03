@@ -1,5 +1,12 @@
 import UIKit
 
+/// Carries a finished highlight pass from the highlight queue back to the main
+/// actor. `NSAttributedString` is not `Sendable`, but the value is immutable
+/// once built and consumed exactly once, on the main actor.
+nonisolated struct HighlightResult: @unchecked Sendable {
+    let attributed: NSAttributedString?
+}
+
 class EditorCoordinator: NSObject, UITextViewDelegate {
     weak var textView: EditorTextView?
     var language: String = "plain" {
@@ -188,65 +195,99 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         highlightGeneration &+= 1
         let generation = highlightGeneration
 
-        let work = DispatchWorkItem { [weak self] in
-            guard self != nil else { return }
-            highlightJS.setCodeFont(userFont)
-            let highlighted = highlightJS.highlight(textSnapshot, as: hlLang)
-
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.highlightGeneration == generation, let tv = self.textView else { return }
-                guard tv.text == textSnapshot else { return }
-
-                let ns = textSnapshot as NSString
-                let fullRange = NSRange(location: 0, length: ns.length)
-                let sel = tv.selectedRange
-
-                tv.textStorage.beginEditing()
-
-                if let highlighted {
-                    // Apply attributes per-range directly from the highlighted
-                    // string, avoiding a full-range reset that flashes gray.
-                    highlighted.enumerateAttributes(
-                        in: NSRange(location: 0, length: highlighted.length),
-                        options: []
-                    ) { attrs, range, _ in
-                        var merged = attrs
-                        if merged[.font] == nil { merged[.font] = userFont }
-                        if merged[.foregroundColor] == nil { merged[.foregroundColor] = currentTheme.foreground }
-                        tv.textStorage.setAttributes(merged, range: range)
-                    }
-                } else {
-                    tv.textStorage.setAttributes([
-                        .font: userFont,
-                        .foregroundColor: currentTheme.foreground,
-                    ], range: fullRange)
-                }
-
-                self.applySpacing(tv: tv, text: textSnapshot, font: userFont)
-                self.applyListMarkers(tv: tv, text: textSnapshot, theme: currentTheme)
-                self.applyLinkHighlighting(tv: tv, text: textSnapshot, theme: currentTheme)
-
-                tv.textStorage.endEditing()
-
-                let safeLocation = min(sel.location, ns.length)
-                let safeLength = min(sel.length, ns.length - safeLocation)
-                let safeRange = NSRange(location: safeLocation, length: safeLength)
-                // Only touch the selection when clamping actually changed it –
-                // reassigning fires textViewDidChangeSelection, which scrolls
-                // to the caret and yanks the view back while the user scrolls
-                if tv.selectedRange != safeRange {
-                    tv.selectedRange = safeRange
-                }
-
-                self.lastHighlightedText = textSnapshot
-                self.lastLanguage = self.language
-                self.lastAppearance = SettingsStore.shared.appearanceOverride
-                self.gutterView?.setNeedsDisplay()
-            }
-        }
+        // Create the callback in a nonisolated context. A work item made here
+        // inherits MainActor isolation and traps when the highlight queue runs it.
+        let work = Self.makeHighlightWork(
+            coordinator: self,
+            highlightJS: highlightJS,
+            userFont: userFont,
+            text: textSnapshot,
+            language: hlLang,
+            generation: generation
+        )
 
         pendingHighlight = work
         Self.highlightQueue.asyncAfter(deadline: .now() + 0.05, execute: work)
+    }
+
+    nonisolated private static func makeHighlightWork(
+        coordinator: EditorCoordinator,
+        highlightJS: HighlightJS,
+        userFont: UIFont,
+        text: String,
+        language: String,
+        generation: Int
+    ) -> DispatchWorkItem {
+        DispatchWorkItem { [weak coordinator] in
+            highlightJS.setCodeFont(userFont)
+            let highlighted = highlightJS.highlight(text, as: language)
+            let result = HighlightResult(attributed: highlighted)
+
+            DispatchQueue.main.async {
+                Task { @MainActor in
+                    coordinator?.applyHighlightResult(
+                        result.attributed,
+                        generation: generation,
+                        text: text
+                    )
+                }
+            }
+        }
+    }
+
+    /// Applies a finished highlight pass. Runs on the main actor; the
+    /// generation check drops results for text that has moved on since.
+    private func applyHighlightResult(_ highlighted: NSAttributedString?, generation: Int, text: String) {
+        guard highlightGeneration == generation, let tv = textView else { return }
+        guard tv.text == text else { return }
+
+        let userFont = font
+        let currentTheme = theme
+        let ns = text as NSString
+        let fullRange = NSRange(location: 0, length: ns.length)
+        let sel = tv.selectedRange
+
+        tv.textStorage.beginEditing()
+
+        if let highlighted {
+            // Apply attributes per-range directly from the highlighted
+            // string, avoiding a full-range reset that flashes gray.
+            highlighted.enumerateAttributes(
+                in: NSRange(location: 0, length: highlighted.length),
+                options: []
+            ) { attrs, range, _ in
+                var merged = attrs
+                if merged[.font] == nil { merged[.font] = userFont }
+                if merged[.foregroundColor] == nil { merged[.foregroundColor] = currentTheme.foreground }
+                tv.textStorage.setAttributes(merged, range: range)
+            }
+        } else {
+            tv.textStorage.setAttributes([
+                .font: userFont,
+                .foregroundColor: currentTheme.foreground,
+            ], range: fullRange)
+        }
+
+        applySpacing(tv: tv, text: text, font: userFont)
+        applyListMarkers(tv: tv, text: text, theme: currentTheme)
+        applyLinkHighlighting(tv: tv, text: text, theme: currentTheme)
+
+        tv.textStorage.endEditing()
+
+        let safeLocation = min(sel.location, ns.length)
+        let safeLength = min(sel.length, ns.length - safeLocation)
+        let safeRange = NSRange(location: safeLocation, length: safeLength)
+        // Only touch the selection when clamping actually changed it –
+        // reassigning fires textViewDidChangeSelection, which scrolls
+        // to the caret and yanks the view back while the user scrolls
+        if tv.selectedRange != safeRange {
+            tv.selectedRange = safeRange
+        }
+
+        lastHighlightedText = text
+        lastLanguage = language
+        lastAppearance = SettingsStore.shared.appearanceOverride
+        gutterView?.setNeedsDisplay()
     }
 
     private func applyPlainText(tv: EditorTextView, text: String, font: UIFont, theme: EditorTheme) {

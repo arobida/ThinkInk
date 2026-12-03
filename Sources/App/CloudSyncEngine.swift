@@ -18,10 +18,12 @@ struct CloudClipboardRecord {
 }
 
 /// All mutable state (recordMetadata, syncEngine, container) is confined to
-/// the main thread: the public API asserts main, and CKSyncEngine delegate
-/// callbacks hop to the main actor before touching anything. That confinement
-/// is what justifies `@unchecked Sendable` (required by CKSyncEngineDelegate).
-final class CloudSyncEngine: @unchecked Sendable {
+/// the main actor: the public API asserts main, and CKSyncEngine delegate
+/// callbacks hop to the main actor before touching anything.
+///
+/// Only the delegate methods themselves are `nonisolated`, because the engine
+/// calls them from its own executor.
+final class CloudSyncEngine {
     static let shared = CloudSyncEngine()
 
     enum RecordType: String {
@@ -76,16 +78,30 @@ final class CloudSyncEngine: @unchecked Sendable {
             return
         }
 
-        // CKContainer traps if CloudKit entitlement is missing (e.g. in unit tests)
+        // Unit tests run without the host app's entitlements; the container
+        // below is also guarded against the exception CloudKit raises.
         guard Self.hasCloudKitEntitlement else {
             logger.info("start: no CloudKit entitlement")
             return
         }
 
         if container == nil {
-            let ckContainer = CKContainer(identifier: Self.containerID)
-            container = ckContainer
-            database = ckContainer.privateCloudDatabase
+            // CKContainer raises an uncatchable Objective-C exception when the
+            // running build carries no iCloud entitlement – the case for any
+            // build signed without a profile listing the container, such as a
+            // simulator build with no signing identity. Degrade to "sync
+            // unavailable" instead of taking the app down at launch.
+            var created: CKContainer?
+            let createdContainer = ItsypadPerformCatchingExceptions {
+                let ckContainer = CKContainer(identifier: Self.containerID)
+                database = ckContainer.privateCloudDatabase
+                created = ckContainer
+            }
+            guard createdContainer, let created else {
+                logger.error("start: CloudKit unavailable – no iCloud entitlement in this build")
+                return
+            }
+            container = created
         }
 
         guard let database else { return }
@@ -111,7 +127,16 @@ final class CloudSyncEngine: @unchecked Sendable {
             delegate: self
         )
         configuration.automaticallySync = true
-        syncEngine = CKSyncEngine(configuration)
+        // CKSyncEngine's initialisation touches CloudKit before the first
+        // exchange and can raise the same no-entitlement exception as
+        // CKContainer; degrade to "sync unavailable" the same way.
+        let engineCreated = ItsypadPerformCatchingExceptions {
+            syncEngine = CKSyncEngine(configuration)
+        }
+        guard engineCreated, syncEngine != nil else {
+            logger.error("start: CKSyncEngine unavailable – no iCloud entitlement in this build")
+            return
+        }
         logger.info("Started (firstSync=\(isFirstSync), metadataCount=\(self.recordMetadata.count))")
 
         if isFirstSync {
@@ -194,12 +219,21 @@ final class CloudSyncEngine: @unchecked Sendable {
         metadataSaveWork?.cancel()
         let snapshot = recordMetadata
         let url = metadataURL
-        let work = DispatchWorkItem {
+        let work = Self.makeMetadataSaveWork(snapshot: snapshot, url: url)
+        metadataSaveWork = work
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5, execute: work)
+    }
+
+    /// Build the block outside the default MainActor isolation. It only uses
+    /// its Sendable snapshot and URL, and runs on the utility queue below.
+    nonisolated private static func makeMetadataSaveWork(
+        snapshot: [String: Data],
+        url: URL
+    ) -> DispatchWorkItem {
+        DispatchWorkItem {
             guard let data = try? JSONEncoder().encode(snapshot) else { return }
             try? data.write(to: url, options: .atomic)
         }
-        metadataSaveWork = work
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5, execute: work)
     }
 
     /// Write pending metadata immediately. The debounced save is lost if the
@@ -363,11 +397,19 @@ final class CloudSyncEngine: @unchecked Sendable {
     }
 }
 
+/// `CKRecord` is not `Sendable`, but CloudKit's record provider block is.
+/// The snapshot is built on the main actor and only read inside that block,
+/// which CloudKit calls synchronously while assembling the batch – hence the
+/// assertion below.
+nonisolated struct RecordSnapshot: @unchecked Sendable {
+    let records: [CKRecord.ID: CKRecord]
+}
+
 // MARK: - CKSyncEngineDelegate
 
 extension CloudSyncEngine: CKSyncEngineDelegate {
 
-    func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
+    nonisolated func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
         await MainActor.run {
             processEvent(event, syncEngine: syncEngine)
         }
@@ -411,7 +453,7 @@ extension CloudSyncEngine: CKSyncEngineDelegate {
         }
     }
 
-    func nextRecordZoneChangeBatch(
+    nonisolated func nextRecordZoneChangeBatch(
         _ context: CKSyncEngine.SendChangesContext,
         syncEngine: CKSyncEngine
     ) async -> CKSyncEngine.RecordZoneChangeBatch? {
@@ -420,7 +462,7 @@ extension CloudSyncEngine: CKSyncEngineDelegate {
 
         // Snapshot record content on the main actor – TabStore/ClipboardStore
         // and recordMetadata are main-thread state
-        let records: [CKRecord.ID: CKRecord] = await MainActor.run {
+        let snapshot = await MainActor.run { () -> RecordSnapshot in
             var map = [CKRecord.ID: CKRecord]()
             for change in changes {
                 guard case .saveRecord(let recordID) = change,
@@ -430,11 +472,11 @@ extension CloudSyncEngine: CKSyncEngineDelegate {
                     map[recordID] = record
                 }
             }
-            return map
+            return RecordSnapshot(records: map)
         }
 
         let batch = await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: changes) { recordID in
-            if let record = records[recordID] {
+            if let record = snapshot.records[recordID] {
                 return record
             }
             // Record no longer exists locally; remove from pending

@@ -1,7 +1,13 @@
 import XCTest
 @testable import ItsypadCore
 
-final class ListHelperTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class ListHelperTests: XCTestCase {
+}
+
+@MainActor
+extension ListHelperTests {
 
     // MARK: - parseLine: bullets
 
@@ -290,4 +296,6 @@ final class ListHelperTests: XCTestCase {
         XCTAssertNotNil(result)
         XCTAssertEqual(result?.newSelection.location, 9)
     }
+
+
 }

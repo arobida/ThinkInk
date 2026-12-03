@@ -372,7 +372,7 @@ struct ContentView: View {
                 if let id = tabStore.selectedTabID,
                    let tv = EditorView.textView(for: id) {
                     tv.becomeFirstResponder()
-                    DispatchQueue.main.async { tv.toggleChecklist() }
+                    Task { tv.toggleChecklist() }
                 }
             } label: {
                 Label(String(localized: "menu.edit.checklist", defaultValue: "Checklist"), systemImage: "checklist")
@@ -381,7 +381,7 @@ struct ContentView: View {
                 if let id = tabStore.selectedTabID,
                    let tv = EditorView.textView(for: id) {
                     tv.becomeFirstResponder()
-                    DispatchQueue.main.async { tv.toggleBulletList() }
+                    Task { tv.toggleBulletList() }
                 }
             } label: {
                 Label(String(localized: "menu.edit.bullet_list", defaultValue: "Bullet list"), systemImage: "list.bullet")
@@ -390,7 +390,7 @@ struct ContentView: View {
                 if let id = tabStore.selectedTabID,
                    let tv = EditorView.textView(for: id) {
                     tv.becomeFirstResponder()
-                    DispatchQueue.main.async { tv.toggleNumberedList() }
+                    Task { tv.toggleNumberedList() }
                 }
             } label: {
                 Label(String(localized: "menu.edit.numbered_list", defaultValue: "Numbered list"), systemImage: "list.number")

@@ -8,15 +8,20 @@ struct ItsypadApp: App {
     @StateObject private var settings = SettingsStore.shared
 
     init() {
+        // First of all: so that if anything below kills the process, the next
+        // launch can show why it happened.
+        ItsypadInstallCrashReporter()
         CloudSyncEngine.shared.startIfEnabled()
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environmentObject(tabStore)
-                .environmentObject(settings)
-                .preferredColorScheme(colorScheme)
+            CrashReportGate {
+                ContentView()
+                    .environmentObject(tabStore)
+                    .environmentObject(settings)
+                    .preferredColorScheme(colorScheme)
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {

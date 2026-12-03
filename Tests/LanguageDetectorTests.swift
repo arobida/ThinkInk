@@ -1,8 +1,15 @@
 import XCTest
 @testable import ItsypadCore
 
-final class LanguageDetectorTests: XCTestCase {
-    private let detector = LanguageDetector.shared
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class LanguageDetectorTests: XCTestCase {
+}
+
+@MainActor
+extension LanguageDetectorTests {
+
+    private var detector: LanguageDetector { .shared }
 
     // MARK: - Extension detection
 
@@ -109,4 +116,6 @@ final class LanguageDetectorTests: XCTestCase {
         XCTAssertEqual(detector.highlightrLanguage(for: "javascript"), "javascript")
         XCTAssertEqual(detector.highlightrLanguage(for: "rust"), "rust")
     }
+
+
 }

@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/nickustinov/itsypad-ios/actions/workflows/tests.yml/badge.svg)](https://github.com/nickustinov/itsypad-ios/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Swift 5.9](https://img.shields.io/badge/swift-5.9-orange.svg)](https://swift.org)
+[![Swift 6.4](https://img.shields.io/badge/swift-6.4-orange.svg)](https://swift.org)
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-brightgreen.svg)](https://www.apple.com/ios/)
 
 The iOS companion to [Itsypad](https://itsypad.app) – a tiny, fast scratchpad and clipboard manager. Syncs your scratch tabs and clipboard history across all your devices via iCloud.
@@ -25,7 +25,7 @@ The iOS companion to [Itsypad](https://itsypad.app) – a tiny, fast scratchpad 
 ## Requirements
 
 - iOS 17.0+
-- Xcode 16+
+- Xcode 26+
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) for project generation
 
 ## Setup

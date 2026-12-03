@@ -1,26 +1,41 @@
 import XCTest
 @testable import ItsypadCore
 
-final class EditorCoordinatorTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class EditorCoordinatorTests: XCTestCase {
     private var coordinator: EditorCoordinator!
     private var textView: EditorTextView!
 
     override func setUp() {
         super.setUp()
-        coordinator = EditorCoordinator()
-        textView = EditorTextView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
-        textView.delegate = coordinator
-        coordinator.textView = textView
-        coordinator.language = "plain"
+        // XCTest runs setUp on the main thread; the coordinator and text view
+        // are main-actor isolated, so they are built inside that isolation.
+        let built = MainActor.assumeIsolated { () -> (EditorCoordinator, EditorTextView) in
+            let newCoordinator = EditorCoordinator()
+            let newTextView = EditorTextView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+            newTextView.delegate = newCoordinator
+            newCoordinator.textView = newTextView
+            newCoordinator.language = "plain"
+            return (newCoordinator, newTextView)
+        }
+        coordinator = built.0
+        textView = built.1
     }
 
     override func tearDown() {
-        textView.delegate = nil
-        coordinator.textView = nil
+        // Dropping the references is enough: the coordinator holds the text view
+        // weakly and the text view its delegate weakly, so both go away with the
+        // test case. Touching them here would mean hopping back onto the main
+        // actor with them, which strict concurrency rejects.
         coordinator = nil
         textView = nil
         super.tearDown()
     }
+}
+
+@MainActor
+extension EditorCoordinatorTests {
 
     // MARK: - Initial state
 
@@ -473,4 +488,6 @@ final class EditorCoordinatorTests: XCTestCase {
 
         XCTAssertTrue(result)
     }
+
+
 }

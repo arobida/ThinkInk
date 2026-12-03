@@ -1,7 +1,13 @@
 import XCTest
 @testable import ItsypadCore
 
-final class SyntaxThemeRegistryTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class SyntaxThemeRegistryTests: XCTestCase {
+}
+
+@MainActor
+extension SyntaxThemeRegistryTests {
 
     func testThemeCount() {
         XCTAssertEqual(SyntaxThemeRegistry.themes.count, 9)
@@ -96,4 +102,6 @@ final class SyntaxThemeRegistryTests: XCTestCase {
         let resource = SyntaxThemeRegistry.cssResource(for: "nonexistent", isDark: false)
         XCTAssertEqual(resource, "itsypad-light.min")
     }
+
+
 }

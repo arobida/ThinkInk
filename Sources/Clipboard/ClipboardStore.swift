@@ -12,7 +12,7 @@ class ClipboardStore: ObservableObject {
     @Published var entries: [ClipboardEntry] = []
 
     private let persistenceURL: URL
-    private var saveDebounceWork: DispatchWorkItem?
+    private var saveDebounceTask: Task<Void, Never>?
     private static let maxLocal = 1000
 
     init(persistenceURL: URL? = nil) {
@@ -26,12 +26,17 @@ class ClipboardStore: ObservableObject {
         }
         restore()
 
-        // Flush pending debounced saves before the process can be killed
+        // Flush pending debounced saves before the process can be killed.
+        // The block is @Sendable and runs on the main queue; the store is
+        // main-actor isolated, so the flush happens in a main-actor task
+        // rather than assuming the isolation synchronously.
         NotificationCenter.default.addObserver(
             forName: UIScene.didEnterBackgroundNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            self?.saveDebounceWork?.cancel()
-            self?.save()
+            Task { @MainActor in
+                self?.saveDebounceTask?.cancel()
+                self?.save()
+            }
         }
     }
 
@@ -124,12 +129,12 @@ class ClipboardStore: ObservableObject {
     }
 
     private func scheduleSave() {
-        saveDebounceWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
+        saveDebounceTask?.cancel()
+        saveDebounceTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
             self?.save()
         }
-        saveDebounceWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
     }
 
     private func restore() {

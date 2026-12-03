@@ -1,16 +1,21 @@
 import XCTest
 @testable import ItsypadCore
 
-final class TabStoreTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class TabStoreTests: XCTestCase {
     private var store: TabStore!
     private var tempURL: URL!
 
     override func setUp() {
         super.setUp()
-        tempURL = FileManager.default.temporaryDirectory
+        let url = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)
             .appendingPathExtension("json")
-        store = TabStore(sessionURL: tempURL)
+        tempURL = url
+        // XCTest runs setUp on the main thread; the store is main-actor
+        // isolated, so it is built inside that isolation.
+        store = MainActor.assumeIsolated { TabStore(sessionURL: url) }
     }
 
     override func tearDown() {
@@ -18,6 +23,10 @@ final class TabStoreTests: XCTestCase {
         store = nil
         super.tearDown()
     }
+}
+
+@MainActor
+extension TabStoreTests {
 
     // MARK: - Init
 
@@ -554,4 +563,6 @@ final class TabStoreTests: XCTestCase {
         let tab = TabData(content: "   \n\t  ")
         XCTAssertFalse(tab.hasUnsavedChanges)
     }
+
+
 }

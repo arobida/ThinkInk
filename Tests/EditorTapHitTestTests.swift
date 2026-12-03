@@ -4,7 +4,9 @@ import XCTest
 /// Reproduces tap-to-place-caret after pasting: the caret must land on the
 /// tapped line, not collapse to the top line. Uses the same manually built
 /// TextKit 1 stack as EditorView.
-final class EditorTapHitTestTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class EditorTapHitTestTests: XCTestCase {
     private var window: UIWindow!
     private var textView: EditorTextView!
     private var coordinator: EditorCoordinator!
@@ -16,38 +18,52 @@ final class EditorTapHitTestTests: XCTestCase {
     override func setUp() {
         super.setUp()
 
-        // Mirror EditorView.updateUIView's stack exactly
-        let textStorage = NSTextStorage()
-        let layoutManager = NSLayoutManager()
-        textStorage.addLayoutManager(layoutManager)
-        let textContainer = NSTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
-        textContainer.widthTracksTextView = true
-        layoutManager.addTextContainer(textContainer)
+        // XCTest runs setUp on the main thread; the text view and coordinator
+        // are main-actor isolated, so they are built inside that isolation.
+        let built = MainActor.assumeIsolated { () -> (EditorTextView, EditorCoordinator, UIWindow) in
+            // Mirror EditorView.updateUIView's stack exactly
+            let textStorage = NSTextStorage()
+            let layoutManager = NSLayoutManager()
+            textStorage.addLayoutManager(layoutManager)
+            let textContainer = NSTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+            textContainer.widthTracksTextView = true
+            layoutManager.addTextContainer(textContainer)
 
-        textView = EditorTextView(frame: CGRect(x: 0, y: 0, width: 390, height: 700), textContainer: textContainer)
-        textView.ownedTextStorage = textStorage
+            let newTextView = EditorTextView(frame: CGRect(x: 0, y: 0, width: 390, height: 700), textContainer: textContainer)
+            newTextView.ownedTextStorage = textStorage
 
-        coordinator = EditorCoordinator()
-        textView.font = coordinator.font // updateUIView applies this in production
-        textView.delegate = coordinator
-        coordinator.textView = textView
-        coordinator.language = "plain"
+            let newCoordinator = EditorCoordinator()
+            newTextView.font = newCoordinator.font // updateUIView applies this in production
+            newTextView.delegate = newCoordinator
+            newCoordinator.textView = newTextView
+            newCoordinator.language = "plain"
 
-        window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        window.addSubview(textView)
-        window.makeKeyAndVisible()
-        textView.layoutIfNeeded()
+            let newWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            newWindow.addSubview(newTextView)
+            newWindow.makeKeyAndVisible()
+            newTextView.layoutIfNeeded()
+
+            return (newTextView, newCoordinator, newWindow)
+        }
+        textView = built.0
+        coordinator = built.1
+        window = built.2
     }
 
     override func tearDown() {
-        textView.delegate = nil
-        coordinator.textView = nil
+        // Dropping the references is enough: the coordinator holds the text view
+        // weakly and the text view its delegate weakly, so both go away with the
+        // test case. Touching the views here would mean hopping back onto the
+        // main actor with them, which strict concurrency rejects.
         coordinator = nil
-        textView.removeFromSuperview()
         textView = nil
         window = nil
         super.tearDown()
     }
+}
+
+@MainActor
+extension EditorTapHitTestTests {
 
     private func lineNumber(atOffset offset: Int) -> Int {
         let prefix = (textView.text as NSString).substring(to: min(offset, (textView.text as NSString).length))
@@ -105,4 +121,6 @@ final class EditorTapHitTestTests: XCTestCase {
         pumpRunLoop(seconds: 0.4)
         assertHitTestMapsYToLines("after system paste")
     }
+
+
 }

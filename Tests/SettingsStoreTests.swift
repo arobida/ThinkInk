@@ -1,24 +1,34 @@
 import XCTest
 @testable import ItsypadCore
 
-final class SettingsStoreTests: XCTestCase {
+// XCTestCase's inherited initializers are nonisolated, so the class itself
+// cannot be main-actor isolated: the tests live in a main-actor extension.
+nonisolated final class SettingsStoreTests: XCTestCase {
     private var store: SettingsStore!
     private var suiteName: String!
-    private var defaults: UserDefaults!
 
     override func setUp() {
         super.setUp()
-        suiteName = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)!
-        store = SettingsStore(defaults: defaults)
+        let name = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        suiteName = name
+        // XCTest runs setUp on the main thread; the store is main-actor
+        // isolated, so it is built inside that isolation.
+        store = MainActor.assumeIsolated {
+            SettingsStore(defaults: UserDefaults(suiteName: name)!)
+        }
     }
 
     override func tearDown() {
-        defaults.removePersistentDomain(forName: suiteName)
+        UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName)
         store = nil
-        defaults = nil
         super.tearDown()
     }
+}
+
+@MainActor
+extension SettingsStoreTests {
+
+    private var defaults: UserDefaults { store.defaults }
 
     // MARK: - Default values
 
@@ -122,4 +132,6 @@ final class SettingsStoreTests: XCTestCase {
 
         preDefaults.removePersistentDomain(forName: preSuiteName)
     }
+
+
 }
