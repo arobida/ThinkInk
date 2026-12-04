@@ -117,6 +117,7 @@ struct EditorView: UIViewRepresentable {
             // Initialize content from tab store
             if let tab = tabStore.tabs.first(where: { $0.id == tabID }) {
                 textView.text = tab.content
+                gutter.updateLineStarts(for: tab.content)
                 coordinator.language = tab.language
                 let cursorPos = min(tabStore.cursorPosition(for: tab.id), (tab.content as NSString).length)
                 textView.selectedRange = NSRange(location: cursorPos, length: 0)
@@ -193,9 +194,13 @@ struct EditorView: UIViewRepresentable {
         // Update settings – only set textView.font when it actually changes
         // to avoid stripping attributed text on every SwiftUI update cycle
         let font = settings.editorFont
+        let fontChanged = coordinator.font != font
         coordinator.font = font
         if textView.font != font {
             textView.font = font
+        }
+        if fontChanged {
+            coordinator.rehighlight()
         }
 
         // Detect theme/appearance changes and re-apply
@@ -232,24 +237,7 @@ struct EditorView: UIViewRepresentable {
         gutterView.lineColor = coordinator.theme.foreground.withAlphaComponent(0.4)
         gutterView.bgColor = coordinator.themeBackgroundColor
 
-        // Update gutter width constraint
-        if let gutterWidthConstraint = coordinator.gutterWidthConstraint {
-            let lineCount = (textView.text as NSString).components(separatedBy: "\n").count
-            let targetWidth: CGFloat = showLineNumbers
-                ? LineNumberGutterView.calculateWidth(lineCount: lineCount, font: gutterView.lineFont)
-                : 0
-            if gutterWidthConstraint.constant != targetWidth {
-                gutterWidthConstraint.constant = targetWidth
-                needsLayoutUpdate = true
-            }
-        }
         gutterView.setNeedsDisplay()
-
-        // Resolve constraint changes before sizing text view frame
-        if needsLayoutUpdate {
-            container.layoutIfNeeded()
-        }
-        coordinator.updateHorizontalLayout()
 
         container.backgroundColor = coordinator.themeBackgroundColor
         textView.backgroundColor = .clear
@@ -284,6 +272,7 @@ struct EditorView: UIViewRepresentable {
                 // change lands mid-reading (same clamping as the macOS merge)
                 let selection = textView.selectedRange
                 textView.text = tab.content
+                gutterView.updateLineStarts(for: tab.content)
                 let length = (tab.content as NSString).length
                 let location = min(selection.location, length)
                 textView.selectedRange = NSRange(
@@ -294,5 +283,21 @@ struct EditorView: UIViewRepresentable {
             }
         }
 
+        // Recalculate after syncing external text so the cached line index and
+        // gutter width always describe the same document.
+        if let gutterWidthConstraint = coordinator.gutterWidthConstraint {
+            let targetWidth: CGFloat = showLineNumbers
+                ? LineNumberGutterView.calculateWidth(lineCount: gutterView.lineCount, font: gutterView.lineFont)
+                : 0
+            if gutterWidthConstraint.constant != targetWidth {
+                gutterWidthConstraint.constant = targetWidth
+                needsLayoutUpdate = true
+            }
+        }
+
+        if needsLayoutUpdate {
+            container.layoutIfNeeded()
+        }
+        coordinator.updateHorizontalLayout()
     }
 }

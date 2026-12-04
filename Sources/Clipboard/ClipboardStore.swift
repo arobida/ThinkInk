@@ -13,6 +13,7 @@ class ClipboardStore: ObservableObject {
 
     private let persistenceURL: URL
     private var saveDebounceTask: Task<Void, Never>?
+    private nonisolated(unsafe) var backgroundObserver: NSObjectProtocol?
     private static let maxLocal = 1000
 
     init(persistenceURL: URL? = nil) {
@@ -30,7 +31,7 @@ class ClipboardStore: ObservableObject {
         // The block is @Sendable and runs on the main queue; the store is
         // main-actor isolated, so the flush happens in a main-actor task
         // rather than assuming the isolation synchronously.
-        NotificationCenter.default.addObserver(
+        backgroundObserver = NotificationCenter.default.addObserver(
             forName: UIScene.didEnterBackgroundNotification, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
@@ -38,6 +39,13 @@ class ClipboardStore: ObservableObject {
                 self?.save()
             }
         }
+    }
+
+    deinit {
+        if let backgroundObserver {
+            NotificationCenter.default.removeObserver(backgroundObserver)
+        }
+        saveDebounceTask?.cancel()
     }
 
     // MARK: - Entry management

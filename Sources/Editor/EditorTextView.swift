@@ -200,9 +200,12 @@ final class EditorTextView: UITextView {
     func applyKeyboardOverlap(_ keyboardFrame: CGRect) {
         guard let window = self.window else { return }
         let viewFrame = convert(bounds, to: window)
-        // Rounded with a tolerance: convert() carries float noise that would
-        // otherwise read as a change and trigger redundant inset writes.
-        let overlap = max(viewFrame.maxY - keyboardFrame.minY, 0).rounded()
+        let keyboardFrameInWindow = window.convert(keyboardFrame, from: window.screen.coordinateSpace)
+        let intersection = viewFrame.intersection(keyboardFrameInWindow)
+        // Keyboard notifications use screen coordinates; convert before
+        // comparing with the text view's window coordinates (multi-window iPad).
+        // Rounded with a tolerance to avoid redundant inset writes from float noise.
+        let overlap = (intersection.isNull ? 0 : intersection.height).rounded()
         if abs(contentInset.bottom - overlap) >= 1 {
             contentInset.bottom = overlap
             verticalScrollIndicatorInsets.bottom = overlap

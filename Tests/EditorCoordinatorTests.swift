@@ -391,6 +391,22 @@ extension EditorCoordinatorTests {
         XCTAssertEqual(tv.contentInset.bottom, 300)
     }
 
+    func testGutterLineIndexCountsSupportedLineEndings() {
+        let gutter = LineNumberGutterView()
+        let cases: [(String, Int)] = [
+            ("", 1),
+            ("one\ntwo", 2),
+            ("one\ntwo\n", 3),
+            ("one\r\ntwo", 2),
+            ("one\u{2028}two\u{2029}", 3),
+        ]
+
+        for (text, expectedCount) in cases {
+            gutter.updateLineStarts(for: text)
+            XCTAssertEqual(gutter.lineCount, expectedCount, "Text: \(text.debugDescription)")
+        }
+    }
+
     // MARK: - Interaction reset gating
 
     func testActivationWithoutBackgroundingDoesNotResetInteractions() {

@@ -7,6 +7,12 @@ nonisolated struct HighlightResult: @unchecked Sendable {
     let attributed: NSAttributedString?
 }
 
+/// Immutable theme colors returned from the serialized highlighting queue.
+nonisolated struct HighlightThemeResult: @unchecked Sendable {
+    let background: UIColor
+    let foreground: UIColor
+}
+
 class EditorCoordinator: NSObject, UITextViewDelegate {
     weak var textView: EditorTextView?
     var language: String = "plain" {
@@ -28,6 +34,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
 
     private var pendingHighlight: DispatchWorkItem?
     private var highlightGeneration = 0
+    private var themeGeneration = 0
     private var lastHighlightedText: String = ""
     private var lastLanguage: String?
     private var lastAppearance: String?
@@ -99,25 +106,6 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     func updateTheme() {
         theme = EditorTheme.current(for: SettingsStore.shared.appearanceOverride)
         applyTheme()
-
-        if let tv = textView {
-            tv.superview?.backgroundColor = themeBackgroundColor
-            tv.backgroundColor = .clear
-            tv.tintColor = theme.insertionPointColor
-
-            let storage = tv.textStorage
-            let len = storage.length
-            if len > 0 {
-                let fullRange = NSRange(location: 0, length: len)
-                storage.beginEditing()
-                storage.removeAttribute(.backgroundColor, range: fullRange)
-                storage.addAttribute(.foregroundColor, value: theme.foreground, range: fullRange)
-                storage.endEditing()
-            }
-        }
-
-        lastAppearance = nil
-        rehighlight()
     }
 
     private func applyTheme() {
@@ -128,27 +116,62 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         let themeName = SyntaxThemeRegistry.cssResource(for: themeId, isDark: isDark)
         let currentFont = font
 
-        // Cancel any queued highlight so this sync hop only ever waits for a
-        // job that is already mid-flight, not a whole backlog.
         pendingHighlight?.cancel()
-        Self.highlightQueue.sync {
+        themeGeneration &+= 1
+        let generation = themeGeneration
+
+        // The shared JavaScript context is confined to this serial queue. Keep
+        // theme loading asynchronous so changing appearance never blocks UIKit.
+        Self.highlightQueue.async { [weak self] in
             _ = Self.highlightJS.loadTheme(named: themeName)
             Self.highlightJS.setCodeFont(currentFont)
-        }
+            let result = HighlightThemeResult(
+                background: Self.highlightJS.backgroundColor,
+                foreground: Self.highlightJS.foregroundColor
+            )
 
-        themeBackgroundColor = Self.highlightJS.backgroundColor
+            DispatchQueue.main.async {
+                Task { @MainActor in
+                    self?.finishApplyingTheme(result, generation: generation)
+                }
+            }
+        }
+    }
+
+    private func finishApplyingTheme(_ result: HighlightThemeResult, generation: Int) {
+        guard themeGeneration == generation else { return }
+
+        themeBackgroundColor = result.background
 
         // Detect actual theme darkness from background luminance
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         themeBackgroundColor.getRed(&r, green: &g, blue: &b, alpha: &a)
         let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
         themeIsDark = luminance < 0.5
-
         theme = EditorTheme(
             isDark: themeIsDark,
             background: themeBackgroundColor,
-            foreground: Self.highlightJS.foregroundColor
+            foreground: result.foreground
         )
+
+        if let tv = textView {
+            tv.superview?.backgroundColor = themeBackgroundColor
+            tv.backgroundColor = .clear
+            tv.tintColor = theme.insertionPointColor
+
+            let storage = tv.textStorage
+            let length = storage.length
+            if length > 0 {
+                let fullRange = NSRange(location: 0, length: length)
+                storage.beginEditing()
+                storage.removeAttribute(.backgroundColor, range: fullRange)
+                storage.addAttribute(.foregroundColor, value: theme.foreground, range: fullRange)
+                storage.endEditing()
+            }
+        }
+
+        lastAppearance = nil
+        rehighlight()
     }
 
     func scheduleHighlightIfNeeded(text: String? = nil) {
@@ -462,6 +485,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         guard let tv = textView as? EditorTextView else { return }
         let text = tv.text ?? ""
         pendingLocalEdits += 1
+        gutterView?.updateLineStarts(for: text)
         tv.onTextChange?(text)
         scheduleHighlightIfNeeded(text: text)
         updateHorizontalLayout()

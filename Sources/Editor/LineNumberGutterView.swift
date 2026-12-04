@@ -19,6 +19,48 @@ final class LineNumberGutterView: UIView {
         didSet { setNeedsDisplay() }
     }
 
+    private var lineStarts = [0]
+    var lineCount: Int { lineStarts.count }
+
+    func updateLineStarts(for string: String) {
+        let text = string as NSString
+        var starts = [0]
+        var location = 0
+
+        while location < text.length {
+            let lineRange = text.lineRange(for: NSRange(location: location, length: 0))
+            let nextLocation = NSMaxRange(lineRange)
+            guard nextLocation > location else { break }
+
+            if nextLocation < text.length
+                || Self.isLineTerminator(text.character(at: text.length - 1)) {
+                starts.append(nextLocation)
+            }
+            location = nextLocation
+        }
+
+        lineStarts = starts
+        setNeedsDisplay()
+    }
+
+    private func lineNumber(atCharacterOffset offset: Int) -> Int {
+        var lowerBound = 0
+        var upperBound = lineStarts.count
+        while lowerBound < upperBound {
+            let middle = (lowerBound + upperBound) / 2
+            if lineStarts[middle] <= offset {
+                lowerBound = middle + 1
+            } else {
+                upperBound = middle
+            }
+        }
+        return lowerBound
+    }
+
+    private static func isLineTerminator(_ character: unichar) -> Bool {
+        character == 0x0A || character == 0x0D || character == 0x2028 || character == 0x2029
+    }
+
     static func calculateWidth(lineCount: Int, font: UIFont) -> CGFloat {
         let digits = max(String(lineCount).count, 2)
         let sampleString = String(repeating: "8", count: digits) as NSString
@@ -57,18 +99,9 @@ final class LineNumberGutterView: UIView {
 
         guard visibleCharRange.location != NSNotFound else { return }
 
-        // Count lines before the visible range to find the starting number.
-        // lineRange(for:) walks per line without bridging the whole prefix to
-        // a Swift String, and counts \r / \r\n / U+2028 the same way the
-        // fragment enumeration below does.
-        // ponytail: O(text above viewport) per draw – cache line starts if
-        // scrolling huge documents ever measures slow.
-        var lineNumber = 1
-        var scanIndex = 0
-        while scanIndex < visibleCharRange.location {
-            scanIndex = NSMaxRange(text.lineRange(for: NSRange(location: scanIndex, length: 0)))
-            if scanIndex <= visibleCharRange.location { lineNumber += 1 }
-        }
+        // Use the cached line-start index so scrolling stays logarithmic in
+        // document length rather than rescanning every line above the viewport.
+        var lineNumber = lineNumber(atCharacterOffset: visibleCharRange.location)
 
         let attrs: [NSAttributedString.Key: Any] = [
             .font: lineFont,
@@ -118,7 +151,7 @@ final class LineNumberGutterView: UIView {
 
         // Handle trailing empty line after final newline
         let totalLength = text.length
-        if totalLength > 0 && text.character(at: totalLength - 1) == 0x0A {
+        if totalLength > 0 && Self.isLineTerminator(text.character(at: totalLength - 1)) {
             let lastGlyphIndex = layoutManager.glyphIndexForCharacter(at: totalLength - 1)
             let lastFragmentRect = layoutManager.lineFragmentRect(
                 forGlyphAt: lastGlyphIndex,
