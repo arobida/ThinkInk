@@ -1,12 +1,16 @@
 import Foundation
 
-struct LanguageDetector {
-    static let shared = LanguageDetector()
-    private init() {}
+nonisolated struct LanguageDetector {
+    @MainActor static let shared = LanguageDetector()
 
-    /// Dedicated HighlightJS instance for auto-detection (separate from the shared
-    /// instance used by SyntaxHighlightCoordinator, since JSContext isn't thread-safe).
-    private static let hljs = HighlightJS()
+    /// Each detector owns its JavaScript context. The UI-facing shared instance
+    /// stays on the main actor; background detection uses a separate instance
+    /// confined to LanguageDetectionWorker.
+    private let hljs: HighlightJS
+
+    fileprivate init() {
+        hljs = HighlightJS()
+    }
 
     private let extensionMap: [String: String] = [
         "swift": "swift",
@@ -90,7 +94,7 @@ struct LanguageDetector {
         }
     }()
 
-    struct Result {
+    struct Result: Sendable {
         let lang: String
         let confidence: Int
     }
@@ -111,7 +115,7 @@ struct LanguageDetector {
         }
 
         // Delegate to highlight.js auto-detection (restricted to our supported languages)
-        if let auto = Self.hljs.highlightAuto(text, subset: Self.autoDetectSubset) {
+        if let auto = hljs.highlightAuto(text, subset: Self.autoDetectSubset) {
             let isProse = Self.looksLikeProse(text)
             let canonical = Self.hljsToCanonical[auto.language] ?? auto.language
             let threshold = Self.relevanceThreshold[canonical] ?? Self.defaultRelevanceThreshold
@@ -153,5 +157,20 @@ struct LanguageDetector {
     func highlightrLanguage(for lang: String) -> String? {
         if lang == "plain" { return nil }
         return Self.highlightrMap[lang] ?? lang
+    }
+}
+
+/// Serializes access to the background detector's JavaScriptCore context and
+/// keeps language auto-detection off the main actor.
+actor LanguageDetectionWorker {
+    static let shared = LanguageDetectionWorker()
+
+    private let detector = LanguageDetector()
+
+    func detect(text: String, name: String?, fileURL: URL?) -> LanguageDetector.Result {
+        guard !Task.isCancelled else {
+            return LanguageDetector.Result(lang: "plain", confidence: 0)
+        }
+        return detector.detect(text: text, name: name, fileURL: fileURL)
     }
 }

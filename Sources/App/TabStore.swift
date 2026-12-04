@@ -70,6 +70,7 @@ class TabStore: ObservableObject {
 
     private var saveDebounceTask: Task<Void, Never>?
     private var languageDetectTasks: [UUID: Task<Void, Never>] = [:]
+    private var languageDetectionGenerations: [UUID: UInt64] = [:]
     private let sessionURL: URL
 
     var selectedTab: TabData? {
@@ -201,13 +202,23 @@ class TabStore: ObservableObject {
 
     private func scheduleLanguageDetection(id: UUID, content: String, name: String?, fileURL: URL?) {
         languageDetectTasks[id]?.cancel()
+        let generation = (languageDetectionGenerations[id] ?? 0) &+ 1
+        languageDetectionGenerations[id] = generation
         languageDetectTasks[id] = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled else { return }
+            let result = await LanguageDetectionWorker.shared.detect(
+                text: content,
+                name: name,
+                fileURL: fileURL
+            )
+            guard !Task.isCancelled, let self,
+                  self.languageDetectionGenerations[id] == generation else { return }
             self.languageDetectTasks.removeValue(forKey: id)
+            self.languageDetectionGenerations.removeValue(forKey: id)
             guard let index = self.tabs.firstIndex(where: { $0.id == id }),
+                  self.tabs[index].content == content,
                   !self.tabs[index].languageLocked else { return }
-            let result = LanguageDetector.shared.detect(text: content, name: name, fileURL: fileURL)
             let newLang: String?
             if result.confidence > 0 {
                 newLang = result.lang
@@ -296,21 +307,22 @@ class TabStore: ObservableObject {
             throw OpenFileError.notTextFile(name)
         }
 
-        let lang = LanguageDetector.shared.detectFromExtension(name: name)
-            ?? LanguageDetector.shared.detect(text: content, name: name, fileURL: url).lang
-
+        let detectedLanguage = LanguageDetector.shared.detectFromExtension(name: name)
         let tab = TabData(
             name: name,
             content: content,
-            language: lang,
+            language: detectedLanguage ?? "plain",
             fileURL: url,
             // Capture while the picker's access grant is still active –
             // it's the only way to write to this file in later sessions
             fileBookmark: try? url.bookmarkData(),
-            languageLocked: true
+            languageLocked: detectedLanguage != nil
         )
         tabs.append(tab)
         selectedTabID = tab.id
+        if detectedLanguage == nil {
+            scheduleLanguageDetection(id: tab.id, content: content, name: name, fileURL: url)
+        }
         scheduleSave()
     }
 
@@ -487,18 +499,13 @@ class TabStore: ObservableObject {
         tabs = session.tabs
         selectedTabID = session.selectedTabID ?? tabs.first?.id
 
-        for index in tabs.indices where !tabs[index].languageLocked {
-            let tab = tabs[index]
-            let result = LanguageDetector.shared.detect(
-                text: tab.content,
+        for tab in tabs where !tab.languageLocked {
+            scheduleLanguageDetection(
+                id: tab.id,
+                content: tab.content,
                 name: tab.name,
                 fileURL: tab.fileURL
             )
-            if result.confidence > 0 {
-                tabs[index].language = result.lang
-            } else if result.lang == "plain" && tab.language != "plain" {
-                tabs[index].language = "plain"
-            }
         }
     }
 }

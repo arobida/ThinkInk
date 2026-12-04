@@ -117,5 +117,13 @@ extension LanguageDetectorTests {
         XCTAssertEqual(detector.highlightrLanguage(for: "rust"), "rust")
     }
 
+    func testBackgroundWorkerDetectsLanguage() async {
+        let result = await LanguageDetectionWorker.shared.detect(
+            text: "import SwiftUI\nstruct Example { func run() {} }",
+            name: nil,
+            fileURL: nil
+        )
+        XCTAssertEqual(result.lang, "swift")
+    }
 
 }
