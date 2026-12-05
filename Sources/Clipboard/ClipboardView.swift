@@ -38,25 +38,14 @@ struct ClipboardView: View {
                 } else {
                     List {
                         ForEach(filteredEntries) { entry in
-                            ClipboardCardView(
-                                entry: entry,
-                                themeBackground: themeBackground,
-                                themeForeground: themeForeground
-                            )
-                            .onTapGesture {
-                                clipboardStore.copyToClipboard(entry)
-                                withAnimation {
-                                    copiedEntryID = entry.id
-                                }
-                                Task {
-                                    try? await Task.sleep(for: .seconds(1))
-                                    withAnimation {
-                                        if copiedEntryID == entry.id {
-                                            copiedEntryID = nil
-                                        }
-                                    }
-                                }
+                            Button(action: { copy(entry) }) {
+                                ClipboardCardView(
+                                    entry: entry,
+                                    themeBackground: themeBackground,
+                                    themeForeground: themeForeground
+                                )
                             }
+                            .buttonStyle(.plain)
                             .overlay {
                                 if copiedEntryID == entry.id {
                                     RoundedRectangle(cornerRadius: 10)
@@ -140,6 +129,20 @@ struct ClipboardView: View {
                 } else {
                     Text(String(localized: "clipboard.clear_alert.message_local", defaultValue: "This will remove all clipboard entries on this device."))
                 }
+            }
+        }
+    }
+
+    private func copy(_ entry: ClipboardEntry) {
+        clipboardStore.copyToClipboard(entry)
+        withAnimation {
+            copiedEntryID = entry.id
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard copiedEntryID == entry.id else { return }
+            withAnimation {
+                copiedEntryID = nil
             }
         }
     }

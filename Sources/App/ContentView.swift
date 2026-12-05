@@ -175,6 +175,8 @@ struct ContentView: View {
                             .onTapGesture {
                                 tabStore.selectedTabID = tab.id
                             }
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAddTraits(tab.id == tabStore.selectedTabID ? .isSelected : [])
                             .contextMenu {
                                 Button(role: .destructive) {
                                     if tab.hasUnsavedChanges {

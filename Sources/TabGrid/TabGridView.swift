@@ -34,12 +34,12 @@ struct TabGridView: View {
                             isSelected: tab.id == tabStore.selectedTabID,
                             themeBackground: themeBackground,
                             themeForeground: themeForeground,
+                            onSelect: {
+                                tabStore.selectedTabID = tab.id
+                                dismiss()
+                            },
                             onClose: { requestClose(tab: tab) }
                         )
-                        .onTapGesture {
-                            tabStore.selectedTabID = tab.id
-                            dismiss()
-                        }
                         .contextMenu {
                             Button(String(localized: "tab.context.rename", defaultValue: "Rename")) {
                                 renameText = tab.name

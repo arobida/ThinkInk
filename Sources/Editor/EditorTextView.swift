@@ -333,6 +333,8 @@ final class EditorTextView: UITextView {
     func installTapHandling() {
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleTapGesture(_:)))
         tap.delegate = tapDelegate
+        // Let UITextView's own touch handling keep placing the caret and managing selection.
+        tap.cancelsTouchesInView = false
         addGestureRecognizer(tap)
     }
 
