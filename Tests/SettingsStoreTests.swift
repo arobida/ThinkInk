@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import ItsypadCore
 
@@ -44,6 +45,10 @@ extension SettingsStoreTests {
         XCTAssertEqual(store.syntaxTheme, "itsypad")
     }
 
+    func testDefaultCanvasPalette() {
+        XCTAssertEqual(store.canvasPaletteID, "0")
+    }
+
     func testDefaultIndentUsingSpaces() {
         XCTAssertTrue(store.indentUsingSpaces)
     }
@@ -87,6 +92,19 @@ extension SettingsStoreTests {
     func testSyntaxThemePersistsToDefaults() {
         store.syntaxTheme = "github"
         XCTAssertEqual(defaults.string(forKey: "syntaxTheme"), "github")
+    }
+
+    func testCanvasPalettePersistsToDefaults() {
+        store.canvasPaletteID = "13"
+        XCTAssertEqual(defaults.string(forKey: "canvasPaletteID"), "13")
+    }
+
+    func testCustomColorPickerKeepsTextContrast() {
+        store.canvasPaletteID = "custom"
+        store.customForegroundColor = Color(red: 0.5, green: 0.5, blue: 0.5)
+        let foreground = PaletteColor(hex: store.customForegroundHex)
+        let background = PaletteColor(hex: store.customBackgroundHex)
+        XCTAssertGreaterThanOrEqual(foreground.contrastRatio(with: background), 4.5)
     }
 
     func testIcloudSyncPersistsToDefaults() {

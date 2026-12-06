@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import ItsypadCore
 
@@ -48,12 +49,9 @@ extension EditorThemeTests {
 
     // MARK: - Insertion point color
 
-    func testInsertionPointColorForDarkIsWhite() {
-        XCTAssertEqual(EditorTheme.dark.insertionPointColor, .white)
-    }
-
-    func testInsertionPointColorForLightIsBlack() {
-        XCTAssertEqual(EditorTheme.light.insertionPointColor, .black)
+    func testInsertionPointColorUsesThemeAccent() {
+        assertColorsEqual(EditorTheme.dark.insertionPointColor, EditorTheme.dark.accentColor)
+        assertColorsEqual(EditorTheme.light.insertionPointColor, EditorTheme.light.accentColor)
     }
 
     // MARK: - current(for:)
@@ -84,48 +82,22 @@ extension EditorThemeTests {
         XCTAssertNotEqual(EditorTheme.light.linkColor, EditorTheme.dark.linkColor)
     }
 
-    // MARK: - Specific semantic colors
+    // MARK: - Theme-derived semantic colors
 
-    func testDarkBulletDashColor() {
-        assertColorsEqual(
-            EditorTheme.dark.bulletDashColor,
-            UIColor(red: 0xff / 255.0, green: 0x61 / 255.0, blue: 0x88 / 255.0, alpha: 1)
-        )
+    func testSemanticColorsUseThemeAccent() {
+        for theme in [EditorTheme.light, .dark] {
+            assertColorsEqual(theme.bulletDashColor, theme.accentColor)
+            assertColorsEqual(theme.checkboxColor, theme.accentColor)
+            assertColorsEqual(theme.linkColor, theme.accentColor)
+        }
     }
 
-    func testLightBulletDashColor() {
-        assertColorsEqual(
-            EditorTheme.light.bulletDashColor,
-            UIColor(red: 0xd3 / 255.0, green: 0x28 / 255.0, blue: 0x4e / 255.0, alpha: 1)
-        )
-    }
-
-    func testDarkCheckboxColor() {
-        assertColorsEqual(
-            EditorTheme.dark.checkboxColor,
-            UIColor(red: 0xab / 255.0, green: 0x9d / 255.0, blue: 0xf2 / 255.0, alpha: 1)
-        )
-    }
-
-    func testLightCheckboxColor() {
-        assertColorsEqual(
-            EditorTheme.light.checkboxColor,
-            UIColor(red: 0x7c / 255.0, green: 0x6b / 255.0, blue: 0xb7 / 255.0, alpha: 1)
-        )
-    }
-
-    func testDarkLinkColor() {
-        assertColorsEqual(
-            EditorTheme.dark.linkColor,
-            UIColor(red: 0x78 / 255.0, green: 0xb9 / 255.0, blue: 0xf2 / 255.0, alpha: 1)
-        )
-    }
-
-    func testLightLinkColor() {
-        assertColorsEqual(
-            EditorTheme.light.linkColor,
-            UIColor(red: 0x09 / 255.0, green: 0x69 / 255.0, blue: 0xb2 / 255.0, alpha: 1)
-        )
+    func testSecondaryForegroundMaintainsTextContrast() {
+        for theme in [EditorTheme.light, .dark] {
+            let foreground = PaletteColor(color: Color(theme.secondaryForegroundColor))
+            let background = PaletteColor(color: Color(theme.background))
+            XCTAssertGreaterThanOrEqual(foreground.contrastRatio(with: background), 4.5)
+        }
     }
 
     // MARK: - Custom theme

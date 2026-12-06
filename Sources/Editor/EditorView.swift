@@ -205,7 +205,8 @@ struct EditorView: UIViewRepresentable {
 
         // Detect theme/appearance changes and re-apply
         if coordinator.appliedAppearance != settings.appearanceOverride
-            || coordinator.appliedSyntaxTheme != settings.syntaxTheme {
+            || coordinator.appliedSyntaxTheme != settings.syntaxTheme
+            || coordinator.appliedCanvasThemeIdentity != settings.canvasThemeIdentity {
             coordinator.updateTheme()
         }
 
@@ -234,14 +235,21 @@ struct EditorView: UIViewRepresentable {
 
         // Update gutter appearance
         gutterView.lineFont = .monospacedDigitSystemFont(ofSize: CGFloat(settings.editorFontSize) * 0.85, weight: .regular)
-        gutterView.lineColor = coordinator.theme.foreground.withAlphaComponent(0.4)
-        gutterView.bgColor = coordinator.themeBackgroundColor
+        gutterView.lineColor = coordinator.theme.secondaryForegroundColor
+        gutterView.bgColor = coordinator.theme.surfaceColor
 
         gutterView.setNeedsDisplay()
 
         container.backgroundColor = coordinator.themeBackgroundColor
         textView.backgroundColor = .clear
         textView.tintColor = coordinator.theme.insertionPointColor
+        let keyboardAppearance: UIKeyboardAppearance = coordinator.theme.isDark ? .dark : .light
+        if textView.keyboardAppearance != keyboardAppearance {
+            textView.keyboardAppearance = keyboardAppearance
+            if textView.isFirstResponder {
+                textView.reloadInputViews()
+            }
+        }
 
         // Text insets
         let horizontalInset: CGFloat = showLineNumbers ? 6 : 20

@@ -2,8 +2,10 @@ import SwiftUI
 
 struct ClipboardCardView: View {
     let entry: ClipboardEntry
-    let themeBackground: Color
+    let themeSurface: Color
     let themeForeground: Color
+    let themeSecondaryForeground: Color
+    let themeShadow: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -15,16 +17,17 @@ struct ClipboardCardView: View {
 
             Text(relativeTimestamp)
                 .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(themeSecondaryForeground)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(themeBackground)
+        .background(themeSurface)
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .overlay(
             RoundedRectangle(cornerRadius: 10)
-                .stroke(Color.primary.opacity(0.15), lineWidth: 0.5)
+                .stroke(themeForeground.opacity(0.18), lineWidth: 0.5)
         )
+        .shadow(color: themeShadow, radius: 8, x: 0, y: 3)
     }
 
     private var relativeTimestamp: String {

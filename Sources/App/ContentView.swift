@@ -154,16 +154,29 @@ struct ContentView: View {
             tabStore.saveSession()
             CloudSyncEngine.shared.flushRecordMetadata()
         }
+        .tint(Color(settings.editorTheme.accentColor))
     }
 
     // MARK: - Regular layout (iPad)
 
     private var sidebarThemeBackground: Color {
-        Color(EditorTheme.current(for: settings.appearanceOverride).background)
+        Color(settings.editorTheme.background)
     }
 
     private var sidebarThemeForeground: Color {
-        Color(EditorTheme.current(for: settings.appearanceOverride).foreground)
+        Color(settings.editorTheme.foreground)
+    }
+
+    private var sidebarThemeSecondaryForeground: Color {
+        Color(settings.editorTheme.secondaryForegroundColor)
+    }
+
+    private var sidebarThemeSurface: Color {
+        Color(settings.editorTheme.surfaceColor)
+    }
+
+    private var sidebarThemeShadow: Color {
+        Color(settings.editorTheme.shadowColor)
     }
 
     private var regularLayout: some View {
@@ -193,7 +206,11 @@ struct ContentView: View {
                 }
                 .padding(12)
             }
+            .background(sidebarThemeBackground.ignoresSafeArea())
             .navigationTitle(String(localized: "tabs.title", defaultValue: "Tabs"))
+            .toolbarBackground(sidebarThemeBackground, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(settings.editorTheme.isDark ? .dark : .light, for: .navigationBar)
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
                     Button { tabStore.addNewTab() } label: {
@@ -226,12 +243,12 @@ struct ContentView: View {
             HStack(spacing: 4) {
                 Text(tab.name.isEmpty ? String(localized: "tab.untitled", defaultValue: "Untitled") : tab.name)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isSelected ? Color.accentColor : .primary)
+                    .foregroundStyle(isSelected ? Color.accentColor : sidebarThemeForeground)
                     .lineLimit(1)
 
                 if tab.hasUnsavedChanges {
                     Circle()
-                        .fill(isSelected ? Color.accentColor : .secondary)
+                        .fill(isSelected ? Color.accentColor : sidebarThemeForeground.opacity(0.5))
                         .frame(width: 6, height: 6)
                 }
 
@@ -241,18 +258,19 @@ struct ContentView: View {
             if !preview.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(preview)
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(sidebarThemeForeground.opacity(0.7))
+                    .foregroundStyle(sidebarThemeSecondaryForeground)
                     .lineLimit(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(sidebarThemeBackground)
+        .background(sidebarThemeSurface)
         .clipShape(RoundedRectangle(cornerRadius: 8))
+        .shadow(color: sidebarThemeShadow, radius: 8, x: 0, y: 3)
         .overlay(
             RoundedRectangle(cornerRadius: 8)
-                .stroke(isSelected ? Color.accentColor : Color.primary.opacity(0.15), lineWidth: isSelected ? 2 : 0.5)
+                .stroke(isSelected ? Color.accentColor : sidebarThemeForeground.opacity(0.15), lineWidth: isSelected ? 2 : 0.5)
         )
         .overlay(alignment: .topTrailing) {
             Button {
@@ -265,10 +283,10 @@ struct ContentView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundColor(.gray)
+                    .foregroundStyle(sidebarThemeSecondaryForeground)
                     .frame(width: 22, height: 22)
-                    .background(.ultraThinMaterial)
-                    .clipShape(Circle())
+                    .background(sidebarThemeSurface, in: Circle())
+                    .overlay(Circle().strokeBorder(sidebarThemeForeground.opacity(0.16), lineWidth: 1))
             }
             .padding(6)
         }
@@ -328,6 +346,9 @@ struct ContentView: View {
             #endif
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(sidebarThemeBackground, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(settings.editorTheme.isDark ? .dark : .light, for: .navigationBar)
     }
 
     private var fileMenu: some View {

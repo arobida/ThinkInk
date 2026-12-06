@@ -9,13 +9,23 @@ struct ClipboardView: View {
     @State private var showClearConfirmation = false
 
     private var themeBackground: Color {
-        let theme = EditorTheme.current(for: settings.appearanceOverride)
-        return Color(theme.background)
+        Color(settings.editorTheme.background)
     }
 
     private var themeForeground: Color {
-        let theme = EditorTheme.current(for: settings.appearanceOverride)
-        return Color(theme.foreground)
+        Color(settings.editorTheme.foreground)
+    }
+
+    private var themeSecondaryForeground: Color {
+        Color(settings.editorTheme.secondaryForegroundColor)
+    }
+
+    private var themeSurface: Color {
+        Color(settings.editorTheme.surfaceColor)
+    }
+
+    private var themeShadow: Color {
+        Color(settings.editorTheme.shadowColor)
     }
 
     private var filteredEntries: [ClipboardEntry] {
@@ -41,19 +51,21 @@ struct ClipboardView: View {
                             Button(action: { copy(entry) }) {
                                 ClipboardCardView(
                                     entry: entry,
-                                    themeBackground: themeBackground,
-                                    themeForeground: themeForeground
+                                    themeSurface: themeSurface,
+                                    themeForeground: themeForeground,
+                                    themeSecondaryForeground: themeSecondaryForeground,
+                                    themeShadow: themeShadow
                                 )
                             }
                             .buttonStyle(.plain)
                             .overlay {
                                 if copiedEntryID == entry.id {
                                     RoundedRectangle(cornerRadius: 10)
-                                        .fill(.ultraThinMaterial)
+                                        .fill(themeSurface.opacity(0.94))
                                         .overlay {
                                             Label(String(localized: "clipboard.copied", defaultValue: "Copied"), systemImage: "checkmark.circle.fill")
                                                 .font(.system(size: 15, weight: .medium))
-                                                .foregroundStyle(.green)
+                                                .foregroundStyle(themeForeground)
                                         }
                                         .transition(.opacity)
                                 }
@@ -73,8 +85,11 @@ struct ClipboardView: View {
                                 ScrollView {
                                     Text(entry.text)
                                         .font(.system(size: 13, design: .monospaced))
+                                        .foregroundStyle(themeForeground)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding()
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(themeBackground)
                                 }
                                 .frame(idealWidth: 320, maxHeight: 400)
                             }
@@ -91,10 +106,13 @@ struct ClipboardView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .background(themeBackground)
                 }
             }
             .navigationTitle(String(localized: "clipboard.title", defaultValue: "Clipboard"))
             .navigationBarTitleDisplayMode(.inline)
+            .background(themeBackground.ignoresSafeArea())
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -131,6 +149,11 @@ struct ClipboardView: View {
                 }
             }
         }
+        .toolbarBackground(themeBackground, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(settings.editorTheme.isDark ? .dark : .light, for: .navigationBar)
+        .tint(Color(settings.editorTheme.accentColor))
+        .foregroundStyle(themeForeground)
     }
 
     private func copy(_ entry: ClipboardEntry) {

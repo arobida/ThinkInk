@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 extension Notification.Name {
@@ -32,6 +33,77 @@ class SettingsStore: ObservableObject {
             defaults.set(syntaxTheme, forKey: "syntaxTheme")
             NotificationCenter.default.post(name: .settingsChanged, object: nil)
         }
+    }
+
+    @Published var canvasPaletteID: String = "0" {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(canvasPaletteID, forKey: "canvasPaletteID")
+            NotificationCenter.default.post(name: .settingsChanged, object: nil)
+        }
+    }
+
+    @Published private var storedCustomForegroundHex = "#0F0D0A" {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(storedCustomForegroundHex, forKey: "customForegroundHex")
+            NotificationCenter.default.post(name: .settingsChanged, object: nil)
+        }
+    }
+
+    @Published private var storedCustomBackgroundHex = "#F5EDD6" {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(storedCustomBackgroundHex, forKey: "customBackgroundHex")
+            NotificationCenter.default.post(name: .settingsChanged, object: nil)
+        }
+    }
+
+    var customForegroundHex: String { storedCustomForegroundHex }
+    var customBackgroundHex: String { storedCustomBackgroundHex }
+
+    var customForegroundColor: Color {
+        get { PaletteColor(hex: storedCustomForegroundHex).color }
+        set {
+            let candidate = PaletteColor(color: newValue)
+            storedCustomForegroundHex = candidate
+                .adjustedForTextContrast(against: PaletteColor(hex: storedCustomBackgroundHex))
+                .hex
+        }
+    }
+
+    var customBackgroundColor: Color {
+        get { PaletteColor(hex: storedCustomBackgroundHex).color }
+        set {
+            let candidate = PaletteColor(color: newValue)
+            storedCustomBackgroundHex = candidate
+                .adjustedForTextContrast(against: PaletteColor(hex: storedCustomForegroundHex))
+                .hex
+        }
+    }
+
+    var canvasThemeIdentity: String {
+        "\(canvasPaletteID):\(storedCustomForegroundHex):\(storedCustomBackgroundHex)"
+    }
+
+    var editorTheme: EditorTheme {
+        if canvasPaletteID == "custom" {
+            let foreground = PaletteColor(hex: storedCustomForegroundHex)
+            let background = PaletteColor(hex: storedCustomBackgroundHex)
+            return EditorTheme(
+                isDark: background.relativeLuminance < 0.5,
+                background: background.uiColor,
+                foreground: foreground.uiColor
+            )
+        }
+        if let palette = ThemePaletteCatalog.palette(id: canvasPaletteID) {
+            return EditorTheme(
+                isDark: palette.isDark,
+                background: palette.background.uiColor,
+                foreground: palette.foreground.uiColor
+            )
+        }
+        return EditorTheme.current(for: appearanceOverride)
     }
 
     @Published var indentUsingSpaces: Bool = true {
@@ -160,6 +232,9 @@ class SettingsStore: ObservableObject {
         editorFontSize = savedSize > 0 ? savedSize : 16
         appearanceOverride = defaults.string(forKey: "appearanceOverride") ?? "system"
         syntaxTheme = defaults.string(forKey: "syntaxTheme") ?? "itsypad"
+        canvasPaletteID = defaults.string(forKey: "canvasPaletteID") ?? "0"
+        storedCustomForegroundHex = defaults.string(forKey: "customForegroundHex") ?? "#0F0D0A"
+        storedCustomBackgroundHex = defaults.string(forKey: "customBackgroundHex") ?? "#F5EDD6"
         indentUsingSpaces = defaults.object(forKey: "indentUsingSpaces") as? Bool ?? true
         let savedTabWidth = defaults.integer(forKey: "tabWidth")
         tabWidth = savedTabWidth > 0 ? savedTabWidth : 4

@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 struct EditorTheme {
@@ -5,7 +6,31 @@ struct EditorTheme {
     let background: UIColor
     let foreground: UIColor
 
-    var insertionPointColor: UIColor { isDark ? .white : .black }
+    var insertionPointColor: UIColor { accentColor }
+
+    var accentColor: UIColor { foreground }
+
+    var secondaryForegroundColor: UIColor {
+        let backgroundColor = PaletteColor(color: Color(background))
+        let foregroundColor = PaletteColor(color: Color(foreground))
+        return foregroundColor
+            .blended(toward: backgroundColor, amount: 0.22)
+            .adjustedForTextContrast(against: backgroundColor)
+            .uiColor
+    }
+
+    var surfaceColor: UIColor {
+        let backgroundColor = PaletteColor(color: Color(background))
+        let foregroundColor = PaletteColor(color: Color(foreground))
+        let endpoint = backgroundColor.relativeLuminance > foregroundColor.relativeLuminance
+            ? PaletteColor.white
+            : PaletteColor.black
+        return backgroundColor.blended(toward: endpoint, amount: 0.14).uiColor
+    }
+
+    var shadowColor: UIColor {
+        foreground.withAlphaComponent(isDark ? 0.28 : 0.16)
+    }
 
     // MARK: - Resolve theme for current appearance setting
 
@@ -32,14 +57,11 @@ struct EditorTheme {
         foreground: hex(0x403e41)
     )
 
-    // Bullet-dash color (matches punctuation.special from old captures)
-    var bulletDashColor: UIColor { isDark ? Self.hex(0xff6188) : Self.hex(0xd3284e) }
+    var bulletDashColor: UIColor { accentColor }
 
-    // Checkbox bracket color
-    var checkboxColor: UIColor { isDark ? Self.hex(0xab9df2) : Self.hex(0x7c6bb7) }
+    var checkboxColor: UIColor { accentColor }
 
-    // Link color
-    var linkColor: UIColor { isDark ? Self.hex(0x78b9f2) : Self.hex(0x0969b2) }
+    var linkColor: UIColor { accentColor }
 
     // MARK: - Hex color helper
 

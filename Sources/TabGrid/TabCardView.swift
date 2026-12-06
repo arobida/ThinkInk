@@ -3,8 +3,10 @@ import SwiftUI
 struct TabCardView: View {
     let tab: TabData
     let isSelected: Bool
-    let themeBackground: Color
+    let themeSurface: Color
     let themeForeground: Color
+    let themeSecondaryForeground: Color
+    let themeShadow: Color
     let onSelect: () -> Void
     var onClose: (() -> Void)?
 
@@ -15,12 +17,12 @@ struct TabCardView: View {
                     HStack(spacing: 4) {
                         Text(tab.name)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(isSelected ? Color.accentColor : .primary)
+                            .foregroundStyle(isSelected ? Color.accentColor : themeForeground)
                             .lineLimit(1)
 
                         if tab.hasUnsavedChanges {
                             Circle()
-                                .fill(isSelected ? Color.accentColor : .secondary)
+                                .fill(isSelected ? Color.accentColor : themeSecondaryForeground)
                                 .frame(width: 6, height: 6)
                         }
 
@@ -29,18 +31,19 @@ struct TabCardView: View {
 
                     Text(previewText)
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(themeForeground.opacity(0.7))
+                        .foregroundStyle(themeSecondaryForeground)
                         .lineLimit(4)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
-                .background(themeBackground)
+                .background(themeSurface)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(isSelected ? Color.accentColor : Color.primary.opacity(0.15), lineWidth: isSelected ? 2 : 0.5)
+                        .stroke(isSelected ? Color.accentColor : themeForeground.opacity(0.18), lineWidth: isSelected ? 2 : 0.5)
                 )
+                .shadow(color: themeShadow, radius: 8, x: 0, y: 3)
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -49,12 +52,15 @@ struct TabCardView: View {
                 Button(String(localized: "menu.file.close", defaultValue: "Close"), systemImage: "xmark", action: onClose)
                     .labelStyle(.iconOnly)
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(themeSecondaryForeground)
                     .frame(width: 44, height: 44)
                     .background {
                         Circle()
-                            .fill(.ultraThinMaterial)
-                            .frame(width: 22, height: 22)
+                            .fill(themeSurface)
+                            .overlay {
+                                Circle().strokeBorder(themeForeground.opacity(0.16), lineWidth: 1)
+                            }
+                            .frame(width: 24, height: 24)
                     }
                     .buttonStyle(.plain)
                     .padding(2)

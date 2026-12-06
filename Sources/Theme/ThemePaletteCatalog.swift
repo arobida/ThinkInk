@@ -1,0 +1,61 @@
+import Foundation
+
+enum ThemePaletteCatalog {
+    static let all: [ThemePalette] = [
+        .init(id: 0, name: "Ink Bone", kind: .neutral, foreground: PaletteColor(hex: "#0F0D0A"), background: PaletteColor(hex: "#F5EDD6")),
+        .init(id: 1, name: "Chalk Forest", kind: .nature, foreground: PaletteColor(hex: "#EBF5DB"), background: PaletteColor(hex: "#0D3B2B")),
+        .init(id: 2, name: "Charcoal Peach", kind: .neutral, foreground: PaletteColor(hex: "#14141A"), background: PaletteColor(hex: "#FFBF9C")),
+        .init(id: 3, name: "Lemon Night", kind: .bright, foreground: PaletteColor(hex: "#FFE036"), background: PaletteColor(hex: "#080D1F")),
+        .init(id: 4, name: "Plum Mint", kind: .bright, foreground: PaletteColor(hex: "#3B1747"), background: PaletteColor(hex: "#BDF0C9")),
+        .init(id: 5, name: "Clay Ice", kind: .nature, foreground: PaletteColor(hex: "#96301F"), background: PaletteColor(hex: "#D9F7FA")),
+        .init(id: 6, name: "Sea Pollen", kind: .nature, foreground: PaletteColor(hex: "#084C5C"), background: PaletteColor(hex: "#FADB3D")),
+        .init(id: 7, name: "Snow Berry", kind: .bright, foreground: PaletteColor(hex: "#FAF5F0"), background: PaletteColor(hex: "#7A0D2E")),
+        .init(id: 8, name: "Pine Sky", kind: .nature, foreground: PaletteColor(hex: "#053324"), background: PaletteColor(hex: "#8FC7F7")),
+        .init(id: 9, name: "Graphite Lilac", kind: .neutral, foreground: PaletteColor(hex: "#211F24"), background: PaletteColor(hex: "#CCB5F0")),
+        .init(id: 10, name: "Cobalt Cream", kind: .neutral, foreground: PaletteColor(hex: "#0A297A"), background: PaletteColor(hex: "#FAE8B8")),
+        .init(id: 11, name: "Smoke Coral", kind: .bright, foreground: PaletteColor(hex: "#28292C"), background: PaletteColor(hex: "#F06157")),
+        .init(id: 12, name: "Fig Butter", kind: .bright, foreground: PaletteColor(hex: "#3B0D2E"), background: PaletteColor(hex: "#FFE66B")),
+        .init(id: 13, name: "Cream Kelp", kind: .nature, foreground: PaletteColor(hex: "#F7EDCC"), background: PaletteColor(hex: "#12473B")),
+        .init(id: 14, name: "Aubergine Apricot", kind: .bright, foreground: PaletteColor(hex: "#300F3D"), background: PaletteColor(hex: "#FAA86E")),
+        .init(id: 15, name: "Ink Pool", kind: .bright, foreground: PaletteColor(hex: "#08121A"), background: PaletteColor(hex: "#66DBE8")),
+        .init(id: 16, name: "Papaya Midnight", kind: .bright, foreground: PaletteColor(hex: "#FF9452"), background: PaletteColor(hex: "#0A081A")),
+        .init(id: 17, name: "Spruce Rose", kind: .nature, foreground: PaletteColor(hex: "#052E33"), background: PaletteColor(hex: "#F7B2C7")),
+        .init(id: 18, name: "Pearl Indigo", kind: .neutral, foreground: PaletteColor(hex: "#F0F2E3"), background: PaletteColor(hex: "#1F1C63")),
+        .init(id: 19, name: "Brick Foam", kind: .nature, foreground: PaletteColor(hex: "#801A14"), background: PaletteColor(hex: "#D1F5E6")),
+        .init(id: 20, name: "Acid Void", kind: .strange, foreground: PaletteColor(hex: "#C4FF0D"), background: PaletteColor(hex: "#030305")),
+        .init(id: 21, name: "Laser Eggplant", kind: .strange, foreground: PaletteColor(hex: "#00F2FF"), background: PaletteColor(hex: "#33054F")),
+        .init(id: 22, name: "Hot Pink Moss", kind: .strange, foreground: PaletteColor(hex: "#FF55B7"), background: PaletteColor(hex: "#123814")), 
+        .init(id: 23, name: "Blacklight Lime", kind: .strange, foreground: PaletteColor(hex: "#2B0A52"), background: PaletteColor(hex: "#BAFF2E")),
+        .init(id: 24, name: "Signal Red Powder", kind: .strange, foreground: PaletteColor(hex: "#CE0409"), background: PaletteColor(hex: "#CFE6FF")), 
+        .init(id: 25, name: "Volt Blue Marigold", kind: .strange, foreground: PaletteColor(hex: "#0435DF"), background: PaletteColor(hex: "#FFB200")), 
+        .init(id: 26, name: "Bone Magma", kind: .strange, foreground: PaletteColor(hex: "#FFEDC7"), background: PaletteColor(hex: "#8C0800")),
+        .init(id: 27, name: "Ink Bubblegum", kind: .strange, foreground: PaletteColor(hex: "#05050F"), background: PaletteColor(hex: "#FF7DD6")),
+        .init(id: 28, name: "Toxic Grape Cloud", kind: .strange, foreground: PaletteColor(hex: "#7000C7"), background: PaletteColor(hex: "#E8F5FF")),
+        .init(id: 29, name: "Chrome Blood Orange", kind: .strange, foreground: PaletteColor(hex: "#EDF4F5"), background: PaletteColor(hex: "#D42E00")), 
+        .init(id: 30, name: "Wet Stone Fog", kind: .neutral, foreground: PaletteColor(hex: "#2E3333"), background: PaletteColor(hex: "#D6DBD4")),
+        .init(id: 31, name: "Ember Ash", kind: .neutral, foreground: PaletteColor(hex: "#D9725F"), background: PaletteColor(hex: "#2B2926")), 
+        .init(id: 32, name: "Moss Ink Birch", kind: .nature, foreground: PaletteColor(hex: "#12361F"), background: PaletteColor(hex: "#F0E6C7")),
+        .init(id: 33, name: "River Mud Shell", kind: .nature, foreground: PaletteColor(hex: "#294C52"), background: PaletteColor(hex: "#E6D1AD")),
+        .init(id: 34, name: "Old Blood Parchment", kind: .neutral, foreground: PaletteColor(hex: "#6B0D0A"), background: PaletteColor(hex: "#F2E0B2")),
+        .init(id: 35, name: "Cave Paint Limestone", kind: .neutral, foreground: PaletteColor(hex: "#4F2112"), background: PaletteColor(hex: "#DBD1B8")),
+        .init(id: 36, name: "Moon Milk Deep Well", kind: .nature, foreground: PaletteColor(hex: "#E8F0DB"), background: PaletteColor(hex: "#051A2E")),
+        .init(id: 37, name: "Rain Cloud Dandelion", kind: .bright, foreground: PaletteColor(hex: "#212E3D"), background: PaletteColor(hex: "#FAD41F")),
+        .init(id: 38, name: "Oil Shell Bloom", kind: .bright, foreground: PaletteColor(hex: "#08292E"), background: PaletteColor(hex: "#F075B0")),
+        .init(id: 39, name: "Sunburn Tidepool", kind: .bright, foreground: PaletteColor(hex: "#AB170D"), background: PaletteColor(hex: "#94F0E0")),
+        .init(id: 40, name: "Glacier Ink Firefly", kind: .strange, foreground: PaletteColor(hex: "#051438"), background: PaletteColor(hex: "#C7FF4C")),
+        .init(id: 41, name: "Grug Berry Smoke", kind: .strange, foreground: PaletteColor(hex: "#F33169"), background: PaletteColor(hex: "#1A1A1F")), 
+        .init(id: 42, name: "Thunder Plum Electric Fern", kind: .strange, foreground: PaletteColor(hex: "#C4FF00"), background: PaletteColor(hex: "#3D0A5C")),
+        .init(id: 43, name: "Lava Lamp Deep Cave", kind: .strange, foreground: PaletteColor(hex: "#FF570F"), background: PaletteColor(hex: "#05030D")),
+        .init(id: 44, name: "Slime Mold Charcoal", kind: .strange, foreground: PaletteColor(hex: "#ADEB0F"), background: PaletteColor(hex: "#171714")),
+        .init(id: 45, name: "Meteor Dust Neon Peach", kind: .strange, foreground: PaletteColor(hex: "#2E2E38"), background: PaletteColor(hex: "#FF7A52")),
+        .init(id: 46, name: "Ghost Chalk Radio Moss", kind: .strange, foreground: PaletteColor(hex: "#F5FAE6"), background: PaletteColor(hex: "#2E6B08")),
+        .init(id: 47, name: "Deep Ink Hot Sand", kind: .bright, foreground: PaletteColor(hex: "#05081F"), background: PaletteColor(hex: "#FFC75C")),
+        .init(id: 48, name: "Ancient TV Static Green", kind: .strange, foreground: PaletteColor(hex: "#00240D"), background: PaletteColor(hex: "#94FFAB")),
+        .init(id: 49, name: "Tiny Sun Black Dirt", kind: .bright, foreground: PaletteColor(hex: "#FFC20D"), background: PaletteColor(hex: "#0D0A08")),
+    ]
+
+    static func palette(id: String) -> ThemePalette? {
+        guard let numericID = Int(id) else { return nil }
+        return all.first { $0.id == numericID }
+    }
+}

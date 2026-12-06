@@ -15,13 +15,23 @@ struct TabGridView: View {
     private let columns = [GridItem(.adaptive(minimum: 160), spacing: 12)]
 
     private var themeBackground: Color {
-        let theme = EditorTheme.current(for: settings.appearanceOverride)
-        return Color(theme.background)
+        Color(settings.editorTheme.background)
     }
 
     private var themeForeground: Color {
-        let theme = EditorTheme.current(for: settings.appearanceOverride)
-        return Color(theme.foreground)
+        Color(settings.editorTheme.foreground)
+    }
+
+    private var themeSecondaryForeground: Color {
+        Color(settings.editorTheme.secondaryForegroundColor)
+    }
+
+    private var themeSurface: Color {
+        Color(settings.editorTheme.surfaceColor)
+    }
+
+    private var themeShadow: Color {
+        Color(settings.editorTheme.shadowColor)
     }
 
     var body: some View {
@@ -32,8 +42,10 @@ struct TabGridView: View {
                         TabCardView(
                             tab: tab,
                             isSelected: tab.id == tabStore.selectedTabID,
-                            themeBackground: themeBackground,
+                            themeSurface: themeSurface,
                             themeForeground: themeForeground,
+                            themeSecondaryForeground: themeSecondaryForeground,
+                            themeShadow: themeShadow,
                             onSelect: {
                                 tabStore.selectedTabID = tab.id
                                 dismiss()
@@ -53,6 +65,7 @@ struct TabGridView: View {
                 }
                 .padding(16)
             }
+            .background(themeBackground.ignoresSafeArea())
             .navigationTitle(String(localized: "tabs.title", defaultValue: "Tabs"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -139,6 +152,10 @@ struct TabGridView: View {
                 }
             }
         }
+        .tint(Color(settings.editorTheme.accentColor))
+        .toolbarBackground(themeBackground, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(settings.editorTheme.isDark ? .dark : .light, for: .navigationBar)
     }
 
     private func requestClose(tab: TabData) {

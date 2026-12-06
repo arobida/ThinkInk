@@ -28,9 +28,9 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     private static let highlightJS = HighlightJS.shared
     private static let highlightQueue = DispatchQueue(label: "Itsypad.SyntaxHighlight", qos: .userInitiated)
 
-    private(set) var theme: EditorTheme = EditorTheme.current(for: SettingsStore.shared.appearanceOverride)
-    private(set) var themeBackgroundColor: UIColor = EditorTheme.current(for: SettingsStore.shared.appearanceOverride).background
-    private(set) var themeIsDark: Bool = EditorTheme.current(for: SettingsStore.shared.appearanceOverride).isDark
+    private(set) var theme: EditorTheme = SettingsStore.shared.editorTheme
+    private(set) var themeBackgroundColor: UIColor = SettingsStore.shared.editorTheme.background
+    private(set) var themeIsDark: Bool = SettingsStore.shared.editorTheme.isDark
 
     private var pendingHighlight: DispatchWorkItem?
     private var highlightGeneration = 0
@@ -42,6 +42,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     // Track which settings were last applied so updateUIView can detect changes
     private(set) var appliedAppearance: String = ""
     private(set) var appliedSyntaxTheme: String = ""
+    private(set) var appliedCanvasThemeIdentity: String = ""
     private(set) var appliedLineSpacing: Double = 1.0
     private(set) var appliedLetterSpacing: Double = 0.0
     var appliedWordWrap: Bool = true
@@ -104,16 +105,21 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     }
 
     func updateTheme() {
-        theme = EditorTheme.current(for: SettingsStore.shared.appearanceOverride)
+        theme = SettingsStore.shared.editorTheme
         applyTheme()
     }
 
     private func applyTheme() {
-        let isDark = theme.isDark
-        let themeId = SettingsStore.shared.syntaxTheme
-        appliedAppearance = SettingsStore.shared.appearanceOverride
+        let settings = SettingsStore.shared
+        theme = settings.editorTheme
+        let canvasTheme = theme
+        let themeId = settings.syntaxTheme
+        appliedAppearance = settings.appearanceOverride
         appliedSyntaxTheme = themeId
-        let themeName = SyntaxThemeRegistry.cssResource(for: themeId, isDark: isDark)
+        appliedCanvasThemeIdentity = settings.canvasThemeIdentity
+        let themeName = SyntaxThemeRegistry.cssResource(for: themeId, isDark: canvasTheme.isDark)
+        let canvasBackground = canvasTheme.background
+        let canvasForeground = canvasTheme.foreground
         let currentFont = font
 
         pendingHighlight?.cancel()
@@ -124,6 +130,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         // theme loading asynchronous so changing appearance never blocks UIKit.
         Self.highlightQueue.async { [weak self] in
             _ = Self.highlightJS.loadTheme(named: themeName)
+            Self.highlightJS.setCanvasColors(background: canvasBackground, foreground: canvasForeground)
             Self.highlightJS.setCodeFont(currentFont)
             let result = HighlightThemeResult(
                 background: Self.highlightJS.backgroundColor,
@@ -376,12 +383,12 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
             let bracketText = ns.substring(with: bracketRange)
             if bracketText == "[x]" {
                 let lineRange = match.range
-                tv.textStorage.addAttribute(.foregroundColor, value: theme.foreground.withAlphaComponent(0.4), range: lineRange)
-                tv.textStorage.addAttribute(.foregroundColor, value: checkboxColor.withAlphaComponent(0.4), range: bracketRange)
+                tv.textStorage.addAttribute(.foregroundColor, value: theme.secondaryForegroundColor, range: lineRange)
+                tv.textStorage.addAttribute(.foregroundColor, value: theme.secondaryForegroundColor, range: bracketRange)
                 let contentRange = match.range(at: 4)
                 if contentRange.length > 0 {
                     tv.textStorage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: contentRange)
-                    tv.textStorage.addAttribute(.strikethroughColor, value: theme.foreground.withAlphaComponent(0.4), range: contentRange)
+                    tv.textStorage.addAttribute(.strikethroughColor, value: theme.secondaryForegroundColor, range: contentRange)
                 }
             }
         }

@@ -62,6 +62,15 @@ nonisolated final class HighlightJS: @unchecked Sendable {
         return true
     }
 
+    func setCanvasColors(background: UIColor, foreground: UIColor) {
+        backgroundColor = background
+        foregroundColor = foreground
+        var base = themeDict["hljs"] ?? [:]
+        base[.backgroundColor] = background
+        base[.foregroundColor] = foreground
+        themeDict["hljs"] = base
+    }
+
     func setCodeFont(_ font: UIFont) {
         codeFont = font
     }
