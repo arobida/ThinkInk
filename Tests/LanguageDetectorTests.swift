@@ -119,7 +119,23 @@ extension LanguageDetectorTests {
 
     func testBackgroundWorkerDetectsLanguage() async {
         let result = await LanguageDetectionWorker.shared.detect(
-            text: "import SwiftUI\nstruct Example { func run() {} }",
+            text: """
+            import SwiftUI
+
+            struct ContentView: View {
+                @State private var count: Int = 0
+                let title: String
+
+                var body: some View {
+                    Button(title) { count += 1 }
+                }
+
+                private func reset() async throws {
+                    guard count > 0 else { return }
+                    count = 0
+                }
+            }
+            """,
             name: nil,
             fileURL: nil
         )

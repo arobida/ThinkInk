@@ -373,7 +373,11 @@ extension EditorCoordinatorTests {
     func testKeyboardOverlapGeometry() {
         // Exercised directly – notification/static-driven variants race the
         // host app's real keyboard during test runs
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        // Screen-space conversion needs a scene-backed window; a bare
+        // UIWindow(frame:) converts every rect to .zero
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
         let tv = EditorTextView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
         window.addSubview(tv)
 
