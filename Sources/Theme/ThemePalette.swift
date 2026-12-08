@@ -7,5 +7,5 @@ struct ThemePalette: Identifiable, Equatable {
     let foreground: PaletteColor
     let background: PaletteColor
 
-    var isDark: Bool { background.relativeLuminance < 0.5 }
+    var isDark: Bool { background.isDark }
 }

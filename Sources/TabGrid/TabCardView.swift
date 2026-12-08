@@ -17,12 +17,12 @@ struct TabCardView: View {
                     HStack(spacing: 4) {
                         Text(tab.name)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(isSelected ? Color.accentColor : themeForeground)
+                            .foregroundStyle(themeForeground)
                             .lineLimit(1)
 
                         if tab.hasUnsavedChanges {
                             Circle()
-                                .fill(isSelected ? Color.accentColor : themeSecondaryForeground)
+                                .fill(isSelected ? themeForeground : themeSecondaryForeground)
                                 .frame(width: 6, height: 6)
                         }
 
@@ -41,7 +41,7 @@ struct TabCardView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(isSelected ? Color.accentColor : themeForeground.opacity(0.18), lineWidth: isSelected ? 2 : 0.5)
+                        .stroke(isSelected ? themeForeground : themeForeground.opacity(0.18), lineWidth: isSelected ? 2 : 0.5)
                 )
                 .shadow(color: themeShadow, radius: 8, x: 0, y: 3)
             }

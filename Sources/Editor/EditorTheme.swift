@@ -32,17 +32,6 @@ struct EditorTheme {
         foreground.withAlphaComponent(isDark ? 0.28 : 0.16)
     }
 
-    // MARK: - Resolve theme for current appearance setting
-
-    static func current(for appearance: String) -> EditorTheme {
-        switch appearance {
-        case "light": return light
-        case "dark": return dark
-        default:
-            return UITraitCollection.current.userInterfaceStyle == .dark ? dark : light
-        }
-    }
-
     // MARK: - Hardcoded fallback (Itsypad)
 
     static let dark = EditorTheme(

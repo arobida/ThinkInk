@@ -54,20 +54,6 @@ extension EditorThemeTests {
         assertColorsEqual(EditorTheme.light.insertionPointColor, EditorTheme.light.accentColor)
     }
 
-    // MARK: - current(for:)
-
-    func testCurrentForLightReturnsLightTheme() {
-        let theme = EditorTheme.current(for: "light")
-        XCTAssertFalse(theme.isDark)
-        assertColorsEqual(theme.background, EditorTheme.light.background)
-    }
-
-    func testCurrentForDarkReturnsDarkTheme() {
-        let theme = EditorTheme.current(for: "dark")
-        XCTAssertTrue(theme.isDark)
-        assertColorsEqual(theme.background, EditorTheme.dark.background)
-    }
-
     // MARK: - Semantic colors differ between light and dark
 
     func testBulletDashColorDiffersForLightAndDark() {

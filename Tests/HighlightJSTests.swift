@@ -331,3 +331,20 @@ extension HighlightJSTests {
 
 
 }
+
+
+// MARK: - Theme CSS parsing
+
+@MainActor
+extension HighlightJSTests {
+
+    func testNamedCSSColorGreenIsParsed() {
+        let highlighter = HighlightJS()
+        highlighter.setTheme(css: ".hljs{color:green;background:#000000}")
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        highlighter.foregroundColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+        XCTAssertEqual(r, 0, accuracy: 0.01)
+        XCTAssertEqual(g, 0.5, accuracy: 0.01)
+        XCTAssertEqual(b, 0, accuracy: 0.01)
+    }
+}

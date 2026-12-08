@@ -293,6 +293,7 @@ nonisolated final class HighlightJS: @unchecked Sendable {
             switch s {
             case "white": return .white
             case "black": return .black
+            case "green": return UIColor(red: 0, green: 0.5, blue: 0, alpha: 1)
             default: return .gray
             }
         }

@@ -59,25 +59,72 @@ struct PaletteColor: Equatable {
         0.2126 * linearized(red) + 0.7152 * linearized(green) + 0.0722 * linearized(blue)
     }
 
+    /// Whether white text contrasts better than black text on this colour.
+    /// Equivalent to a relative luminance below about 0.179 (the WCAG split point).
+    var isDark: Bool {
+        contrastRatio(with: Self.white) > contrastRatio(with: Self.black)
+    }
+
     func contrastRatio(with other: PaletteColor) -> Double {
         let lighter = max(relativeLuminance, other.relativeLuminance)
         let darker = min(relativeLuminance, other.relativeLuminance)
         return (lighter + 0.05) / (darker + 0.05)
     }
 
-    func adjustedForTextContrast(against other: PaletteColor, minimum: Double = 4.5) -> PaletteColor {
-        guard contrastRatio(with: other) < minimum else { return self }
+    /// Rounds each channel to the nearest 8-bit step, the precision `hex` stores.
+    /// Contrast checks must run on this value, or the stored colour can fall
+    /// just below the minimum after rounding.
+    var quantized: PaletteColor {
+        PaletteColor(
+            red: (red * 255).rounded() / 255,
+            green: (green * 255).rounded() / 255,
+            blue: (blue * 255).rounded() / 255
+        )
+    }
 
+    func adjusted(toDarkness expectedIsDark: Bool) -> PaletteColor {
+        let start = quantized
+        guard start.isDark != expectedIsDark else { return start }
+
+        let endpoint = expectedIsDark ? Self.black : Self.white
+        var lower = 0.0
+        var upper = 1.0
+
+        for _ in 0..<24 {
+            let midpoint = (lower + upper) / 2
+            let candidate = start.blended(toward: endpoint, amount: midpoint).quantized
+            if candidate.isDark == expectedIsDark {
+                upper = midpoint
+            } else {
+                lower = midpoint
+            }
+        }
+
+        return start.blended(toward: endpoint, amount: upper).quantized
+    }
+
+    func adjustedForTextContrast(against other: PaletteColor, minimum: Double = 4.5) -> PaletteColor {
         let endpoint = Self.black.contrastRatio(with: other) >= Self.white.contrastRatio(with: other)
             ? Self.black
             : Self.white
+        return adjustedForTextContrast(against: other, toward: endpoint, minimum: minimum)
+    }
+
+    func adjustedForTextContrast(
+        against other: PaletteColor,
+        toward endpoint: PaletteColor,
+        minimum: Double = 4.5
+    ) -> PaletteColor {
+        let start = quantized
+        guard start.contrastRatio(with: other) < minimum else { return start }
+
         let target = minimum + 0.02
         var lower = 0.0
         var upper = 1.0
 
         for _ in 0..<24 {
             let midpoint = (lower + upper) / 2
-            let candidate = blended(toward: endpoint, amount: midpoint)
+            let candidate = start.blended(toward: endpoint, amount: midpoint).quantized
             if candidate.contrastRatio(with: other) >= target {
                 upper = midpoint
             } else {
@@ -85,7 +132,7 @@ struct PaletteColor: Equatable {
             }
         }
 
-        return blended(toward: endpoint, amount: upper)
+        return start.blended(toward: endpoint, amount: upper).quantized
     }
 
     func blended(toward color: PaletteColor, amount: Double) -> PaletteColor {

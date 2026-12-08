@@ -243,12 +243,12 @@ struct ContentView: View {
             HStack(spacing: 4) {
                 Text(tab.name.isEmpty ? String(localized: "tab.untitled", defaultValue: "Untitled") : tab.name)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isSelected ? Color.accentColor : sidebarThemeForeground)
+                    .foregroundStyle(sidebarThemeForeground)
                     .lineLimit(1)
 
                 if tab.hasUnsavedChanges {
                     Circle()
-                        .fill(isSelected ? Color.accentColor : sidebarThemeForeground.opacity(0.5))
+                        .fill(isSelected ? sidebarThemeForeground : sidebarThemeForeground.opacity(0.5))
                         .frame(width: 6, height: 6)
                 }
 
@@ -270,7 +270,7 @@ struct ContentView: View {
         .shadow(color: sidebarThemeShadow, radius: 8, x: 0, y: 3)
         .overlay(
             RoundedRectangle(cornerRadius: 8)
-                .stroke(isSelected ? Color.accentColor : sidebarThemeForeground.opacity(0.15), lineWidth: isSelected ? 2 : 0.5)
+                .stroke(isSelected ? sidebarThemeForeground : sidebarThemeForeground.opacity(0.15), lineWidth: isSelected ? 2 : 0.5)
         )
         .overlay(alignment: .topTrailing) {
             Button {

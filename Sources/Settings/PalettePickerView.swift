@@ -4,6 +4,9 @@ struct PalettePickerView: View {
     @EnvironmentObject private var settings: SettingsStore
     @Environment(\.dismiss) private var dismiss
 
+    /// Which slot the choice fills. Only palettes that fit it are listed.
+    let scope: ThemeScope
+
     private var editorTheme: EditorTheme { settings.editorTheme }
     private var themeBackground: Color { Color(editorTheme.background) }
     private var themeForeground: Color { Color(editorTheme.foreground) }
@@ -11,17 +14,31 @@ struct PalettePickerView: View {
     private var themeSurface: Color { Color(editorTheme.surfaceColor) }
     private var themeShadow: Color { Color(editorTheme.shadowColor) }
 
+    private var selectedID: String { settings.paletteID(for: scope) }
+
+    private var title: String {
+        switch scope {
+        case .single: String(localized: "settings.canvas.palette.title", defaultValue: "Canvas theme")
+        case .light: String(localized: "settings.canvas.palette.light_title", defaultValue: "Light theme")
+        case .dark: String(localized: "settings.canvas.palette.dark_title", defaultValue: "Dark theme")
+        }
+    }
+
+    private func choose(_ id: String) {
+        settings.setPaletteID(id, for: scope)
+        dismiss()
+    }
+
     var body: some View {
         List {
             Section {
                 Button {
-                    settings.canvasPaletteID = "custom"
-                    dismiss()
+                    choose("custom")
                 } label: {
                     HStack(spacing: 12) {
                         ThemePalettePreview(
-                            foreground: PaletteColor(hex: settings.customForegroundHex),
-                            background: PaletteColor(hex: settings.customBackgroundHex)
+                            foreground: PaletteColor(hex: settings.customForegroundHex(for: scope)),
+                            background: PaletteColor(hex: settings.customBackgroundHex(for: scope))
                         )
                         VStack(alignment: .leading, spacing: 3) {
                             Text(String(localized: "settings.canvas.custom.colors", defaultValue: "Custom colors"))
@@ -31,7 +48,7 @@ struct PalettePickerView: View {
                                 .foregroundStyle(themeSecondaryForeground)
                         }
                         Spacer()
-                        if settings.canvasPaletteID == "custom" {
+                        if selectedID == "custom" {
                             Image(systemName: "checkmark")
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(Color(editorTheme.accentColor))
@@ -40,7 +57,7 @@ struct PalettePickerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityValue(settings.canvasPaletteID == "custom"
+                .accessibilityValue(selectedID == "custom"
                     ? String(localized: "settings.canvas.selected", defaultValue: "Selected")
                     : "")
                 .listRowBackground(themeSurface)
@@ -51,36 +68,40 @@ struct PalettePickerView: View {
             .shadow(color: themeShadow.opacity(0.32), radius: 8, x: 0, y: 3)
 
             ForEach(PaletteKind.allCases) { kind in
-                Section {
-                    ForEach(ThemePaletteCatalog.all.filter { $0.kind == kind }) { palette in
-                        Button {
-                            settings.canvasPaletteID = String(palette.id)
-                            dismiss()
-                        } label: {
-                            HStack(spacing: 12) {
-                                ThemePalettePreview(foreground: palette.foreground, background: palette.background)
-                                Text(palette.name)
-                                    .foregroundStyle(themeForeground)
-                                Spacer()
-                                if settings.canvasPaletteID == String(palette.id) {
-                                    Image(systemName: "checkmark")
-                                        .font(.body.weight(.semibold))
-                                        .foregroundStyle(Color(editorTheme.accentColor))
-                                }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityValue(settings.canvasPaletteID == String(palette.id)
-                            ? String(localized: "settings.canvas.selected", defaultValue: "Selected")
-                            : "")
-                        .listRowBackground(themeSurface)
-                    }
-                } header: {
-                    Text(kind.displayName)
-                        .foregroundStyle(themeForeground)
+                let palettes = ThemePaletteCatalog.all.filter {
+                    $0.kind == kind && scope.allows(isDark: $0.isDark)
                 }
-                .shadow(color: themeShadow.opacity(0.32), radius: 8, x: 0, y: 3)
+                if !palettes.isEmpty {
+                    Section {
+                        ForEach(palettes) { palette in
+                            Button {
+                                choose(String(palette.id))
+                            } label: {
+                                HStack(spacing: 12) {
+                                    ThemePalettePreview(foreground: palette.foreground, background: palette.background)
+                                    Text(palette.name)
+                                        .foregroundStyle(themeForeground)
+                                    Spacer()
+                                    if selectedID == String(palette.id) {
+                                        Image(systemName: "checkmark")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(Color(editorTheme.accentColor))
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityValue(selectedID == String(palette.id)
+                                ? String(localized: "settings.canvas.selected", defaultValue: "Selected")
+                                : "")
+                            .listRowBackground(themeSurface)
+                        }
+                    } header: {
+                        Text(kind.displayName)
+                            .foregroundStyle(themeForeground)
+                    }
+                    .shadow(color: themeShadow.opacity(0.32), radius: 8, x: 0, y: 3)
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -90,7 +111,7 @@ struct PalettePickerView: View {
         .tint(Color(editorTheme.accentColor))
         .listRowBackground(themeSurface)
         .listRowSeparatorTint(themeSecondaryForeground.opacity(0.2))
-        .navigationTitle(String(localized: "settings.canvas.palette.title", defaultValue: "Canvas theme"))
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(themeBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)

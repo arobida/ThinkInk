@@ -32,23 +32,62 @@ struct SettingsView: View {
         Color(settings.editorTheme.shadowColor)
     }
 
-    private var selectedPaletteName: String {
-        if settings.canvasPaletteID == "custom" {
+    private func paletteName(for scope: ThemeScope) -> String {
+        let id = settings.paletteID(for: scope)
+        if id == "custom" {
             return String(localized: "settings.canvas.custom.colors", defaultValue: "Custom colors")
         }
-        return ThemePaletteCatalog.palette(id: settings.canvasPaletteID)?.name
+        return ThemePaletteCatalog.palette(id: id)?.name
             ?? String(localized: "settings.canvas.palette.fallback", defaultValue: "Ink Bone")
     }
 
-    private var selectedPaletteColors: (foreground: PaletteColor, background: PaletteColor) {
-        if settings.canvasPaletteID == "custom" {
-            return (PaletteColor(hex: settings.customForegroundHex), PaletteColor(hex: settings.customBackgroundHex))
+    private func paletteColors(for scope: ThemeScope) -> (foreground: PaletteColor, background: PaletteColor) {
+        let id = settings.paletteID(for: scope)
+        if id == "custom" {
+            return settings.customPaletteColors(for: scope)
         }
-        if let palette = ThemePaletteCatalog.palette(id: settings.canvasPaletteID) {
-            return (palette.foreground, palette.background)
+        let palette = ThemePaletteCatalog.palette(id: id) ?? ThemePaletteCatalog.all[0]
+        return (palette.foreground, palette.background)
+    }
+
+    private func themeRow(scope: ThemeScope, label: String) -> some View {
+        NavigationLink {
+            PalettePickerView(scope: scope)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(label)
+                    Text(paletteName(for: scope))
+                        .font(.footnote)
+                        .foregroundStyle(themeSecondaryForeground)
+                }
+                Spacer()
+                ThemePalettePreview(
+                    foreground: paletteColors(for: scope).foreground,
+                    background: paletteColors(for: scope).background
+                )
+            }
         }
-        let fallback = ThemePaletteCatalog.all[0]
-        return (fallback.foreground, fallback.background)
+    }
+
+    @ViewBuilder
+    private func customColorPickers(for scope: ThemeScope) -> some View {
+        ColorPicker(
+            String(localized: "settings.canvas.ink", defaultValue: "Ink"),
+            selection: Binding(
+                get: { settings.customForegroundColor(for: scope) },
+                set: { settings.setCustomForegroundColor($0, for: scope) }
+            ),
+            supportsOpacity: false
+        )
+        ColorPicker(
+            String(localized: "settings.canvas.paper", defaultValue: "Canvas"),
+            selection: Binding(
+                get: { PaletteColor(hex: settings.customBackgroundHex(for: scope)).color },
+                set: { settings.setCustomBackgroundColor($0, for: scope) }
+            ),
+            supportsOpacity: false
+        )
     }
 
     var body: some View {
@@ -64,57 +103,31 @@ struct SettingsView: View {
                 .shadow(color: themeShadow.opacity(0.32), radius: 8, x: 0, y: 3)
 
                 Section(String(localized: "settings.canvas.title", defaultValue: "Canvas")) {
-                    NavigationLink {
-                        PalettePickerView()
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(String(localized: "settings.canvas.palette", defaultValue: "Color theme"))
-                                Text(selectedPaletteName)
-                                    .font(.footnote)
-                                    .foregroundStyle(themeSecondaryForeground)
-                            }
-                            Spacer()
-                            ThemePalettePreview(
-                                foreground: selectedPaletteColors.foreground,
-                                background: selectedPaletteColors.background
-                            )
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .background(themeSurface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .strokeBorder(themeForeground.opacity(0.18), lineWidth: 1)
-                        }
-                        .shadow(color: themeShadow, radius: 12, x: 0, y: 5)
+                    Picker(String(localized: "settings.canvas.appearance", defaultValue: "Appearance"), selection: $settings.appearanceMode) {
+                        Text(String(localized: "settings.appearance.system", defaultValue: "System")).tag(SettingsStore.systemMode)
+                        Text(String(localized: "settings.appearance.theme", defaultValue: "Theme")).tag(SettingsStore.themeMode)
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 8, trailing: 0))
 
-                    if settings.canvasPaletteID == "custom" {
-                        ColorPicker(
-                            String(localized: "settings.canvas.ink", defaultValue: "Ink"),
-                            selection: $settings.customForegroundColor,
-                            supportsOpacity: false
-                        )
-                        ColorPicker(
-                            String(localized: "settings.canvas.paper", defaultValue: "Canvas"),
-                            selection: $settings.customBackgroundColor,
-                            supportsOpacity: false
-                        )
+                    if settings.appearanceMode == SettingsStore.systemMode {
+                        themeRow(scope: .light, label: String(localized: "settings.canvas.light_theme", defaultValue: "Light theme"))
+                        if settings.paletteID(for: .light) == "custom" {
+                            customColorPickers(for: .light)
+                        }
+                        themeRow(scope: .dark, label: String(localized: "settings.canvas.dark_theme", defaultValue: "Dark theme"))
+                        if settings.paletteID(for: .dark) == "custom" {
+                            customColorPickers(for: .dark)
+                        }
+                    } else {
+                        themeRow(scope: .single, label: String(localized: "settings.canvas.palette", defaultValue: "Color theme"))
+                        if settings.paletteID(for: .single) == "custom" {
+                            customColorPickers(for: .single)
+                        }
                     }
                 }
                 .listRowBackground(themeSurface)
                 .shadow(color: themeShadow.opacity(0.32), radius: 8, x: 0, y: 3)
 
                 Section(String(localized: "settings.appearance.title", defaultValue: "Appearance")) {
-                    Picker(String(localized: "settings.appearance.mode", defaultValue: "Mode"), selection: $settings.appearanceOverride) {
-                        Text(String(localized: "settings.appearance.system", defaultValue: "System")).tag("system")
-                        Text(String(localized: "settings.appearance.light", defaultValue: "Light")).tag("light")
-                        Text(String(localized: "settings.appearance.dark", defaultValue: "Dark")).tag("dark")
-                    }
-
                     Picker(String(localized: "settings.appearance.syntax_theme", defaultValue: "Syntax theme"), selection: $settings.syntaxTheme) {
                         ForEach(SyntaxThemeRegistry.themes, id: \.id) { theme in
                             Text(theme.displayName).tag(theme.id)

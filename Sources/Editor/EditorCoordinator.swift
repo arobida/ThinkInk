@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// Carries a finished highlight pass from the highlight queue back to the main
@@ -114,7 +115,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         theme = settings.editorTheme
         let canvasTheme = theme
         let themeId = settings.syntaxTheme
-        appliedAppearance = settings.appearanceOverride
+        appliedAppearance = settings.canvasThemeIdentity
         appliedSyntaxTheme = themeId
         appliedCanvasThemeIdentity = settings.canvasThemeIdentity
         let themeName = SyntaxThemeRegistry.cssResource(for: themeId, isDark: canvasTheme.isDark)
@@ -150,11 +151,9 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
 
         themeBackgroundColor = result.background
 
-        // Detect actual theme darkness from background luminance
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        themeBackgroundColor.getRed(&r, green: &g, blue: &b, alpha: &a)
-        let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        themeIsDark = luminance < 0.5
+        // Same rule as the palette catalog and the settings' editor theme, so
+        // the syntax CSS, toolbars and keyboard always agree
+        themeIsDark = PaletteColor(color: Color(themeBackgroundColor)).isDark
         theme = EditorTheme(
             isDark: themeIsDark,
             background: themeBackgroundColor,
@@ -177,7 +176,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
             }
         }
 
-        lastAppearance = nil
+        lastAppearance = SettingsStore.shared.canvasThemeIdentity
         rehighlight()
     }
 
@@ -185,7 +184,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         guard let tv = textView else { return }
         let text = text ?? tv.text ?? ""
         let lang = language
-        let appearance = SettingsStore.shared.appearanceOverride
+        let appearance = SettingsStore.shared.canvasThemeIdentity
 
         if (text as NSString).length > 200_000 {
             lastHighlightedText = text
@@ -316,7 +315,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
 
         lastHighlightedText = text
         lastLanguage = language
-        lastAppearance = SettingsStore.shared.appearanceOverride
+        lastAppearance = SettingsStore.shared.canvasThemeIdentity
         gutterView?.setNeedsDisplay()
     }
 
@@ -346,7 +345,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
 
         lastHighlightedText = text
         lastLanguage = language
-        lastAppearance = SettingsStore.shared.appearanceOverride
+        lastAppearance = SettingsStore.shared.canvasThemeIdentity
         gutterView?.setNeedsDisplay()
     }
 

@@ -204,9 +204,8 @@ struct EditorView: UIViewRepresentable {
         }
 
         // Detect theme/appearance changes and re-apply
-        if coordinator.appliedAppearance != settings.appearanceOverride
-            || coordinator.appliedSyntaxTheme != settings.syntaxTheme
-            || coordinator.appliedCanvasThemeIdentity != settings.canvasThemeIdentity {
+        if coordinator.appliedAppearance != settings.canvasThemeIdentity
+            || coordinator.appliedSyntaxTheme != settings.syntaxTheme {
             coordinator.updateTheme()
         }
 
