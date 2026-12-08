@@ -38,6 +38,7 @@ final class EditorTextView: UITextView {
             textContainer.size.width = CGFloat.greatestFiniteMagnitude
         }
         super.layoutSubviews()
+        (delegate as? EditorCoordinator)?.textViewDidLayout()
     }
 
     private var listsAllowed: Bool {
@@ -246,6 +247,31 @@ final class EditorTextView: UITextView {
         let selected = (text as NSString).substring(with: selectedRange)
         super.cut(sender)
         ClipboardStore.shared.addEntry(text: selected)
+    }
+
+    /// Taps on an image open its menu without also moving the caret
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        if gestureRecognizer !== panGestureRecognizer,
+           hitTest(gestureRecognizer.location(in: self), with: nil) is ImageOverlayView {
+            return false
+        }
+        return super.gestureRecognizerShouldBegin(gestureRecognizer)
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(paste(_:)), acceptsImagePaste, UIPasteboard.general.hasImages { return true }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    private var acceptsImagePaste: Bool { (delegate as? EditorCoordinator)?.language == "markdown" }
+
+    override func paste(_ sender: Any?) {
+        // Plain text wins when both are offered, so copied markdown pastes as text
+        if acceptsImagePaste, !UIPasteboard.general.hasStrings, let image = UIPasteboard.general.image {
+            (delegate as? EditorCoordinator)?.insertImage(image, into: self)
+            return
+        }
+        super.paste(sender)
     }
 
     // MARK: - Hardware keyboard commands

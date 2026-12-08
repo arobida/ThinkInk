@@ -1,0 +1,67 @@
+import XCTest
+import UIKit
+@testable import ItsypadCore
+
+nonisolated final class MarkdownLivePreviewTests: XCTestCase {}
+
+@MainActor
+extension MarkdownLivePreviewTests {
+    private func styled(_ text: String, caret: Int) -> NSTextStorage {
+        let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+        let storage = NSTextStorage(string: text, attributes: [.font: font])
+        MarkdownLivePreview.apply(to: storage, text: text, font: font, theme: .light, selection: NSRange(location: caret, length: 0))
+        return storage
+    }
+
+    private func isHidden(_ s: NSTextStorage, at i: Int) -> Bool {
+        (s.attribute(.font, at: i, effectiveRange: nil) as? UIFont)?.pointSize ?? 14 < 1
+    }
+
+    func testSyntaxHiddenOffActiveLineAndShownOnIt() {
+        let text = "**bold** and `code`\nnext"
+        let inactive = styled(text, caret: 22)
+        XCTAssertTrue(isHidden(inactive, at: 0))
+        XCTAssertTrue(isHidden(inactive, at: 13))
+        XCTAssertFalse(isHidden(inactive, at: 2))
+        let bold = inactive.attribute(.font, at: 2, effectiveRange: nil) as! UIFont
+        XCTAssertTrue(bold.fontDescriptor.symbolicTraits.contains(.traitBold))
+
+        let active = styled(text, caret: 3)
+        XCTAssertFalse(isHidden(active, at: 0))
+    }
+
+    func testHeadingScalesAndLinkCarriesURL() {
+        let text = "## Title\n[site](https://a.b)\n"
+        let s = styled(text, caret: text.utf16.count)
+        XCTAssertEqual((s.attribute(.font, at: 3, effectiveRange: nil) as! UIFont).pointSize, 14 * 1.4, accuracy: 0.01)
+        XCTAssertTrue(isHidden(s, at: 0))
+        XCTAssertEqual(s.attribute(EditorCoordinator.linkURLKey, at: 10, effectiveRange: nil) as? String, "https://a.b")
+        XCTAssertTrue(isHidden(s, at: 14))
+    }
+
+    func testCodeBlockHidesFencesAndIgnoresInlineMarkdown() {
+        let text = "```swift\nlet a = **b**\n```\nafter"
+        let s = styled(text, caret: (text as NSString).length)
+        XCTAssertTrue(isHidden(s, at: 0))
+        XCTAssertFalse(isHidden(s, at: 17))
+        XCTAssertNotNil(s.attribute(.backgroundColor, at: 9, effectiveRange: nil))
+    }
+
+    func testImageLinePlacementAndOptionsRoundTrip() {
+        let line = MarkdownLivePreview.imageMarkdown(name: "a.jpg", width: 75, align: .right)
+        XCTAssertEqual(line, "![](attachments/a.jpg){width=75% align=right}")
+        let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+        let text = "intro\n" + line + "\n"
+        let storage = NSTextStorage(string: text, attributes: [.font: font])
+        let placements = MarkdownLivePreview.apply(to: storage, text: text, font: font, theme: .light, selection: NSRange(location: 0, length: 0), contentWidth: 200)
+        XCTAssertEqual(placements.map(\.name), ["a.jpg"])
+        XCTAssertEqual(placements.first?.widthPercent, 75)
+        XCTAssertEqual(placements.first?.align, .right)
+        XCTAssertEqual(MarkdownLivePreview.imageOptions("").width, 50)
+        XCTAssertTrue(isHidden(storage, at: 7))
+    }
+
+    func testImageStoreRejectsPathEscapes() {
+        XCTAssertNil(ImageAttachmentStore.image(named: "../session.json"))
+    }
+}

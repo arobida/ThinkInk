@@ -4,6 +4,94 @@
     "%lld" : {
 
     },
+    "Aa" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Itsypad %@ (%@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Itsypad %1$@ (%2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        }
+      }
+    },
+    "Itsypad crashed last time it ran" : {
+
+    },
+    "Tab width: %lld" : {
+
+    },
     "alert.file_open.ok" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1632,82 +1720,6 @@
         }
       }
     },
-    "Itsypad %@ (%@)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Itsypad %1$@ (%2$@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ""
-          }
-        }
-      }
-    },
     "menu.app.settings" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2479,7 +2491,7 @@
       }
     },
     "settings.appearance.dark" : {
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2633,7 +2645,7 @@
       }
     },
     "settings.appearance.light" : {
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2710,7 +2722,7 @@
       }
     },
     "settings.appearance.mode" : {
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2787,7 +2799,7 @@
       }
     },
     "settings.appearance.syntax_theme" : {
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2859,17 +2871,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "語法主題"
-          }
-        }
-      }
-    },
-    "settings.appearance.theme" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Theme"
           }
         }
       }
@@ -2951,6 +2952,17 @@
         }
       }
     },
+    "settings.appearance.theme" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Theme"
+          }
+        }
+      }
+    },
     "settings.appearance.title" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3028,6 +3040,17 @@
         }
       }
     },
+    "settings.canvas.appearance" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
     "settings.canvas.custom.colors" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3061,28 +3084,6 @@
         }
       }
     },
-    "settings.canvas.ink" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ink"
-          }
-        }
-      }
-    },
-    "settings.canvas.appearance" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Appearance"
-          }
-        }
-      }
-    },
     "settings.canvas.dark_theme" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3094,13 +3095,13 @@
         }
       }
     },
-    "settings.canvas.light_theme" : {
+    "settings.canvas.ink" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Light theme"
+            "value" : "Ink"
           }
         }
       }
@@ -3149,6 +3150,17 @@
         }
       }
     },
+    "settings.canvas.light_theme" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Light theme"
+          }
+        }
+      }
+    },
     "settings.canvas.palette" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3160,17 +3172,6 @@
         }
       }
     },
-    "settings.canvas.palette.fallback" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ink Bone"
-          }
-        }
-      }
-    },
     "settings.canvas.palette.dark_title" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3178,6 +3179,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Dark theme"
+          }
+        }
+      }
+    },
+    "settings.canvas.palette.fallback" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ink Bone"
           }
         }
       }
@@ -3464,6 +3476,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鎖定旋轉"
+          }
+        }
+      }
+    },
+    "settings.editor.markdown_default" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Markdown by default"
           }
         }
       }
@@ -4545,9 +4568,6 @@
           }
         }
       }
-    },
-    "Tab width: %lld" : {
-
     },
     "tab.context.delete" : {
       "extractionState" : "extracted_with_value",
