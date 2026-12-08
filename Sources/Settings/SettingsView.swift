@@ -182,6 +182,7 @@ struct SettingsView: View {
                 Section(String(localized: "settings.editor.title", defaultValue: "Editor")) {
                     Toggle(String(localized: "settings.editor.word_wrap", defaultValue: "Word wrap"), isOn: $settings.wordWrap)
                     Toggle(String(localized: "settings.editor.line_numbers", defaultValue: "Line numbers"), isOn: $settings.showLineNumbers)
+                    Toggle(String(localized: "settings.editor.markdown_default", defaultValue: "Markdown by default"), isOn: $settings.markdownByDefault)
                     Toggle(String(localized: "settings.editor.clickable_links", defaultValue: "Clickable links"), isOn: $settings.clickableLinks)
                     if UIDevice.current.userInterfaceIdiom == .phone {
                         Toggle(String(localized: "settings.editor.lock_rotation", defaultValue: "Lock rotation"), isOn: $settings.lockRotation)

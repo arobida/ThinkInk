@@ -102,7 +102,7 @@ class TabStore: ObservableObject {
     // MARK: - Tab operations
 
     func addNewTab() {
-        let tab = TabData()
+        let tab = TabData(language: SettingsStore.shared.defaultLanguage)
         tabs.append(tab)
         selectedTabID = tab.id
         scheduleSave()
@@ -222,10 +222,11 @@ class TabStore: ObservableObject {
                   self.tabs[index].content == content,
                   !self.tabs[index].languageLocked else { return }
             let newLang: String?
+            let fallback = SettingsStore.shared.defaultLanguage
             if result.confidence > 0 {
                 newLang = result.lang
-            } else if self.tabs[index].language != "plain" && result.lang == "plain" {
-                newLang = "plain"
+            } else if self.tabs[index].language != fallback && result.lang == "plain" {
+                newLang = fallback
             } else {
                 newLang = nil
             }

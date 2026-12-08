@@ -313,6 +313,16 @@ class SettingsStore: ObservableObject {
         }
     }
 
+    @Published var markdownByDefault: Bool = false {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(markdownByDefault, forKey: "markdownByDefault")
+        }
+    }
+
+    /// Language for new tabs and for text detection can't identify
+    var defaultLanguage: String { markdownByDefault ? "markdown" : "plain" }
+
     @Published var showLineNumbers: Bool = false {
         didSet {
             guard !isLoading else { return }
@@ -455,6 +465,7 @@ class SettingsStore: ObservableObject {
         letterSpacing = defaults.double(forKey: "letterSpacing")
         wordWrap = defaults.object(forKey: "wordWrap") as? Bool ?? true
         showLineNumbers = defaults.object(forKey: "showLineNumbers") as? Bool ?? false
+        markdownByDefault = defaults.bool(forKey: "markdownByDefault")
         lockRotation = defaults.object(forKey: "lockRotation") as? Bool ?? true
         icloudSync = defaults.object(forKey: "icloudSync") as? Bool ?? true
     }

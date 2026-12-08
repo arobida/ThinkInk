@@ -298,3 +298,13 @@ extension SettingsStoreTests {
         legacy.removePersistentDomain(forName: name)
     }
 }
+
+@MainActor
+extension SettingsStoreTests {
+    func testMarkdownByDefaultSetsDefaultLanguage() {
+        XCTAssertEqual(store.defaultLanguage, "plain")
+        store.markdownByDefault = true
+        XCTAssertEqual(store.defaultLanguage, "markdown")
+        XCTAssertTrue(SettingsStore(defaults: defaults).markdownByDefault)
+    }
+}
