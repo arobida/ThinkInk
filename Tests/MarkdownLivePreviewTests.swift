@@ -44,7 +44,7 @@ extension MarkdownLivePreviewTests {
         let s = styled(text, caret: (text as NSString).length)
         XCTAssertTrue(isHidden(s, at: 0))
         XCTAssertFalse(isHidden(s, at: 17))
-        XCTAssertNotNil(s.attribute(.backgroundColor, at: 9, effectiveRange: nil))
+        XCTAssertNotNil(s.attribute(MarkdownDecoration.key, at: 9, effectiveRange: nil))
     }
 
     func testImageLinePlacementAndOptionsRoundTrip() {

@@ -75,7 +75,7 @@ struct EditorView: UIViewRepresentable {
             // size stale until the first edit – bottom content unreachable
             // under the keyboard until a key is pressed.
             let textStorage = NSTextStorage()
-            let layoutManager = NSLayoutManager()
+            let layoutManager = MarkdownLayoutManager()
             textStorage.addLayoutManager(layoutManager)
             // Height must be unlimited: layout treats 0 as "no limit", but
             // UITextView's tap hit-testing (closestPosition) clamps the touch
