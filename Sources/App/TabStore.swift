@@ -133,7 +133,9 @@ class TabStore: ObservableObject {
         let tab = TabData(
             name: String(localized: "welcome.tab_name", defaultValue: "Welcome to Itsypad for iOS"),
             content: Self.welcomeContent,
-            language: "markdown"
+            language: "markdown",
+            // Prose detection would otherwise downgrade the welcome text to plain
+            languageLocked: true
         )
         tabs.append(tab)
         selectedTabID = tab.id

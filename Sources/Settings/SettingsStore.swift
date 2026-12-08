@@ -39,14 +39,6 @@ class SettingsStore: ObservableObject {
     /// the device appearance; it is not persisted.
     @Published var systemIsDark = false
 
-    @Published var syntaxTheme: String = "itsypad" {
-        didSet {
-            guard !isLoading else { return }
-            defaults.set(syntaxTheme, forKey: "syntaxTheme")
-            NotificationCenter.default.post(name: .settingsChanged, object: nil)
-        }
-    }
-
     /// The theme used in Theme mode.
     @Published var canvasPaletteID: String = "0" {
         didSet {
@@ -392,7 +384,6 @@ class SettingsStore: ObservableObject {
             || (savedAppearanceMode == nil && (legacyAppearance == "light" || legacyAppearance == "dark"))
             ? Self.themeMode
             : Self.systemMode
-        syntaxTheme = defaults.string(forKey: "syntaxTheme") ?? "itsypad"
 
         let legacyCanvasPaletteID = defaults.string(forKey: "canvasPaletteID")
         canvasPaletteID = legacyCanvasPaletteID

@@ -128,12 +128,6 @@ struct SettingsView: View {
                 .shadow(color: themeShadow.opacity(0.32), radius: 8, x: 0, y: 3)
 
                 Section(String(localized: "settings.appearance.title", defaultValue: "Appearance")) {
-                    Picker(String(localized: "settings.appearance.syntax_theme", defaultValue: "Syntax theme"), selection: $settings.syntaxTheme) {
-                        ForEach(SyntaxThemeRegistry.themes, id: \.id) { theme in
-                            Text(theme.displayName).tag(theme.id)
-                        }
-                    }
-
                     HStack {
                         Text(String(localized: "settings.appearance.font_size", defaultValue: "Font size"))
                         Spacer()

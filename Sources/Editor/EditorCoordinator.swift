@@ -42,7 +42,6 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
 
     // Track which settings were last applied so updateUIView can detect changes
     private(set) var appliedAppearance: String = ""
-    private(set) var appliedSyntaxTheme: String = ""
     private(set) var appliedLineSpacing: Double = 1.0
     private(set) var appliedLetterSpacing: Double = 0.0
     var appliedWordWrap: Bool = true
@@ -112,10 +111,11 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         let settings = SettingsStore.shared
         theme = settings.editorTheme
         let canvasTheme = theme
-        let themeId = settings.syntaxTheme
         appliedAppearance = settings.canvasThemeIdentity
-        appliedSyntaxTheme = themeId
-        let themeName = SyntaxThemeRegistry.cssResource(for: themeId, isDark: canvasTheme.isDark)
+        let themeCSS = SyntaxTheme.css(
+            foreground: PaletteColor(color: Color(canvasTheme.foreground)),
+            background: PaletteColor(color: Color(canvasTheme.background))
+        )
         let canvasBackground = canvasTheme.background
         let canvasForeground = canvasTheme.foreground
         let currentFont = font
@@ -127,7 +127,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         // The shared JavaScript context is confined to this serial queue. Keep
         // theme loading asynchronous so changing appearance never blocks UIKit.
         Self.highlightQueue.async { [weak self] in
-            _ = Self.highlightJS.loadTheme(named: themeName)
+            Self.highlightJS.setTheme(css: themeCSS)
             Self.highlightJS.setCanvasColors(background: canvasBackground, foreground: canvasForeground)
             Self.highlightJS.setCodeFont(currentFont)
             let result = HighlightThemeResult(

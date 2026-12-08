@@ -53,15 +53,6 @@ nonisolated final class HighlightJS: @unchecked Sendable {
         }
     }
 
-    func loadTheme(named name: String) -> Bool {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "css"),
-              let css = try? String(contentsOf: url) else {
-            return false
-        }
-        setTheme(css: css)
-        return true
-    }
-
     func setCanvasColors(background: UIColor, foreground: UIColor) {
         backgroundColor = background
         foregroundColor = foreground

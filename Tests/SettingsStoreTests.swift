@@ -47,7 +47,6 @@ extension SettingsStoreTests {
     }
 
     func testDefaultSyntaxTheme() {
-        XCTAssertEqual(store.syntaxTheme, "itsypad")
     }
 
     func testDefaultCanvasPalette() {
@@ -141,11 +140,6 @@ extension SettingsStoreTests {
         XCTAssertNotEqual(store.canvasThemeIdentity, before)
     }
 
-    func testSyntaxThemePersistsToDefaults() {
-        store.syntaxTheme = "github"
-        XCTAssertEqual(defaults.string(forKey: "syntaxTheme"), "github")
-    }
-
     func testCanvasPalettePersistsToDefaults() {
         store.canvasPaletteID = "13"
         XCTAssertEqual(defaults.string(forKey: "canvasPaletteID"), "13")
@@ -236,14 +230,12 @@ extension SettingsStoreTests {
         preDefaults.set("theme", forKey: "appearanceMode")
         preDefaults.set(2, forKey: "tabWidth")
         preDefaults.set(false, forKey: "clickableLinks")
-        preDefaults.set("github", forKey: "syntaxTheme")
 
         let preStore = SettingsStore(defaults: preDefaults)
         XCTAssertEqual(preStore.editorFontSize, 18)
         XCTAssertEqual(preStore.appearanceMode, SettingsStore.themeMode)
         XCTAssertEqual(preStore.tabWidth, 2)
         XCTAssertFalse(preStore.clickableLinks)
-        XCTAssertEqual(preStore.syntaxTheme, "github")
 
         preDefaults.removePersistentDomain(forName: preSuiteName)
     }
