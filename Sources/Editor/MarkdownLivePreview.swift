@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// Raycast Notes–style live preview: markdown is styled in place and its
@@ -52,6 +53,33 @@ enum MarkdownLivePreview {
         return "![](\(ImageAttachmentStore.prefix)\(name)){width=\(width)% align=\(alignName)}"
     }
 
+    // Own instance: the shared one is confined to the editor's highlight queue
+    private static let highlighter = HighlightJS()
+    private static var highlighterCSS = ""
+    private static var codeCache: [String: NSAttributedString] = [:]
+
+    /// highlight.js colours for a fenced block, cached so unchanged blocks
+    /// cost nothing on each keystroke. Nil for unknown languages.
+    private static func codeColors(_ code: String, language: String, theme: EditorTheme) -> NSAttributedString? {
+        guard !code.isEmpty, let lang = LanguageDetector.shared.highlightrLanguage(for: language), !lang.isEmpty else { return nil }
+        let css = SyntaxTheme.css(
+            foreground: PaletteColor(color: Color(theme.foreground)),
+            background: PaletteColor(color: Color(theme.background))
+        )
+        if css != highlighterCSS {
+            highlighter.setTheme(css: css)
+            highlighterCSS = css
+            codeCache.removeAll()
+        }
+        let key = lang + "\u{0}" + code
+        if let cached = codeCache[key] { return cached }
+        guard let result = highlighter.highlight(code, as: lang) else { return nil }
+        // shortcut: whole cache dropped when it grows, fine for note-sized blocks
+        if codeCache.count > 64 { codeCache.removeAll() }
+        codeCache[key] = result
+        return result
+    }
+
     static let headingScales: [CGFloat] = [1.6, 1.4, 1.25, 1.1, 1.05, 1]
 
     /// Styles `storage`, which must already hold `text` with base attributes.
@@ -87,6 +115,14 @@ enum MarkdownLivePreview {
         func inCode(_ r: NSRange) -> Bool { codeRanges.contains { NSIntersectionRange($0, r).length > 0 } }
         for m in codeBlock.matches(in: text, range: full) {
             storage.addAttribute(.backgroundColor, value: dim.withAlphaComponent(0.12), range: m.range(at: 2))
+            let fence = ns.substring(with: m.range(at: 1)).dropFirst(3)
+            if let lang = fence.split(whereSeparator: \.isWhitespace).first.map({ String($0).lowercased() }),
+               let colors = codeColors(ns.substring(with: m.range(at: 2)), language: lang, theme: theme) {
+                let start = m.range(at: 2).location
+                colors.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: colors.length)) { value, r, _ in
+                    if let value { storage.addAttribute(.foregroundColor, value: value, range: NSRange(location: start + r.location, length: r.length)) }
+                }
+            }
             syntax(m.range(at: 1), owner: m.range)
             syntax(m.range(at: 3), owner: m.range)
             codeRanges.append(m.range)

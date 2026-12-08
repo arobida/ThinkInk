@@ -64,4 +64,13 @@ extension MarkdownLivePreviewTests {
     func testImageStoreRejectsPathEscapes() {
         XCTAssertNil(ImageAttachmentStore.image(named: "../session.json"))
     }
+
+    func testCodeBlockGetsSyntaxColours() {
+        let text = "```swift\nlet a = 1\n```\n"
+        let s = styled(text, caret: 0)
+        let keyword = s.attribute(.foregroundColor, at: 9, effectiveRange: nil) as? UIColor
+        let plain = s.attribute(.foregroundColor, at: 13, effectiveRange: nil) as? UIColor
+        XCTAssertNotNil(keyword)
+        XCTAssertNotEqual(keyword, plain)
+    }
 }
