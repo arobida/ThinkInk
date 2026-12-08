@@ -289,5 +289,20 @@ extension SettingsStoreTests {
         legacy.removePersistentDomain(forName: name)
     }
 
+    func testLegacyThemeModeCustomPaletteMigratesToSingleSlot() {
+        let name = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        let legacy = UserDefaults(suiteName: name)!
+        legacy.set("dark", forKey: "appearanceOverride")
+        legacy.set("custom", forKey: "canvasPaletteID")
+        legacy.set("#FFE036", forKey: "customForegroundHex")
+        legacy.set("#080D1F", forKey: "customBackgroundHex")
 
+        let migrated = SettingsStore(defaults: legacy)
+        XCTAssertEqual(migrated.appearanceMode, SettingsStore.themeMode)
+        XCTAssertEqual(migrated.canvasPaletteID, "custom")
+        XCTAssertEqual(migrated.customForegroundHex(for: .single), "#FFE036")
+        XCTAssertEqual(migrated.customBackgroundHex(for: .single), "#080D1F")
+
+        legacy.removePersistentDomain(forName: name)
+    }
 }

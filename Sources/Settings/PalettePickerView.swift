@@ -33,7 +33,7 @@ struct PalettePickerView: View {
         List {
             Section {
                 Button {
-                    choose("custom")
+                    choose(SettingsStore.customPaletteID)
                 } label: {
                     HStack(spacing: 12) {
                         ThemePalettePreview(
@@ -48,7 +48,7 @@ struct PalettePickerView: View {
                                 .foregroundStyle(themeSecondaryForeground)
                         }
                         Spacer()
-                        if selectedID == "custom" {
+                        if selectedID == SettingsStore.customPaletteID {
                             Image(systemName: "checkmark")
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(Color(editorTheme.accentColor))
@@ -57,7 +57,7 @@ struct PalettePickerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityValue(selectedID == "custom"
+                .accessibilityValue(selectedID == SettingsStore.customPaletteID
                     ? String(localized: "settings.canvas.selected", defaultValue: "Selected")
                     : "")
                 .listRowBackground(themeSurface)

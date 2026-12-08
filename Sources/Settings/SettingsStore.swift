@@ -23,6 +23,7 @@ class SettingsStore: ObservableObject {
     static let themeMode = "theme"
     static let defaultLightPaletteID = "0"
     static let defaultDarkPaletteID = "31"
+    static let customPaletteID = "custom"
 
     /// "system" follows the device appearance and uses the light or dark theme;
     /// "theme" uses one theme whatever the device appearance is.
@@ -135,9 +136,6 @@ class SettingsStore: ObservableObject {
                 foreground = foreground.adjustedForTextContrast(against: background)
             }
         }
-        if let expectedIsDark = scope.expectedIsDark, background.isDark != expectedIsDark {
-            background = background.adjusted(toDarkness: expectedIsDark)
-        }
         if background.contrastRatio(with: foreground) < 4.5 {
             foreground = foreground.adjustedForTextContrast(against: background)
         }
@@ -175,14 +173,6 @@ class SettingsStore: ObservableObject {
         }
     }
 
-    private func resolvedPaletteID(for scope: ThemeScope) -> String {
-        let id = storedPaletteID(for: scope)
-        guard id != "custom" else { return id }
-        guard let palette = ThemePaletteCatalog.palette(id: id), scope.allows(isDark: palette.isDark) else {
-            return scope.defaultPaletteID
-        }
-        return id
-    }
 
     /// The theme slot selected by the current mode and device appearance.
     var activeThemeScope: ThemeScope {
@@ -193,15 +183,15 @@ class SettingsStore: ObservableObject {
     /// The theme the editor draws with: the Theme mode theme, or in System mode
     /// the light or dark slot according to the device appearance.
     var activeThemeID: String {
-        resolvedPaletteID(for: activeThemeScope)
+        paletteID(for: activeThemeScope)
     }
 
     func paletteID(for scope: ThemeScope) -> String {
-        resolvedPaletteID(for: scope)
+        validPaletteID(storedPaletteID(for: scope), for: scope)
     }
 
     func setPaletteID(_ id: String, for scope: ThemeScope) {
-        guard id == "custom" || ThemePaletteCatalog.palette(id: id).map({ scope.allows(isDark: $0.isDark) }) == true else {
+        guard id == Self.customPaletteID || ThemePaletteCatalog.palette(id: id).map({ scope.allows(isDark: $0.isDark) }) == true else {
             return
         }
 
@@ -210,7 +200,7 @@ class SettingsStore: ObservableObject {
         case .light: lightPaletteID = id
         case .dark: darkPaletteID = id
         }
-        if id == "custom" {
+        if id == Self.customPaletteID {
             normalizeCustomPalette(for: scope)
         }
     }
@@ -228,9 +218,22 @@ class SettingsStore: ObservableObject {
         ].joined(separator: ":")
     }
 
+    /// Views read the theme many times per redraw; rebuild only when it changes.
+    private var cachedEditorTheme: (identity: String, theme: EditorTheme)?
+
     var editorTheme: EditorTheme {
+        let identity = canvasThemeIdentity
+        if let cachedEditorTheme, cachedEditorTheme.identity == identity {
+            return cachedEditorTheme.theme
+        }
+        let theme = makeEditorTheme()
+        cachedEditorTheme = (identity, theme)
+        return theme
+    }
+
+    private func makeEditorTheme() -> EditorTheme {
         let id = activeThemeID
-        if id == "custom" {
+        if id == Self.customPaletteID {
             let colors = customPaletteColors(for: activeThemeScope)
             return EditorTheme(
                 isDark: colors.background.isDark,
@@ -367,12 +370,11 @@ class SettingsStore: ObservableObject {
         isLoading = false
     }
 
+    /// The id if it can fill the slot, otherwise the slot's default.
     private func validPaletteID(_ id: String, for scope: ThemeScope) -> String {
-        guard id == "custom" else {
-            guard let palette = ThemePaletteCatalog.palette(id: id), scope.allows(isDark: palette.isDark) else {
-                return scope.defaultPaletteID
-            }
-            return id
+        guard id != Self.customPaletteID else { return id }
+        guard let palette = ThemePaletteCatalog.palette(id: id), scope.allows(isDark: palette.isDark) else {
+            return scope.defaultPaletteID
         }
         return id
     }
@@ -401,7 +403,7 @@ class SettingsStore: ObservableObject {
         if !hasSavedAppearanceMode, appearanceMode == Self.systemMode {
             let legacyBackgroundHex = defaults.string(forKey: "customBackgroundHex") ?? "#F5EDD6"
             let legacyIsDark: Bool
-            if canvasPaletteID == "custom" {
+            if canvasPaletteID == Self.customPaletteID {
                 legacyIsDark = PaletteColor(hex: legacyBackgroundHex).isDark
             } else {
                 legacyIsDark = ThemePaletteCatalog.palette(id: canvasPaletteID)?.isDark ?? false
@@ -416,18 +418,19 @@ class SettingsStore: ObservableObject {
         var customHexes = defaults.dictionary(forKey: "customPaletteHexes") as? [String: String] ?? [:]
         let legacyForegroundHex = defaults.string(forKey: "customForegroundHex") ?? "#0F0D0A"
         let legacyBackgroundHex = defaults.string(forKey: "customBackgroundHex") ?? "#F5EDD6"
+        // Legacy colours must land before slot defaults fill the gaps
+        customHexes[Self.customColorKey(for: .single, foreground: true)] =
+            customHexes[Self.customColorKey(for: .single, foreground: true)] ?? legacyForegroundHex
+        customHexes[Self.customColorKey(for: .single, foreground: false)] =
+            customHexes[Self.customColorKey(for: .single, foreground: false)] ?? legacyBackgroundHex
         for scope in [ThemeScope.single, .light, .dark] {
             let foregroundKey = Self.customColorKey(for: scope, foreground: true)
             let backgroundKey = Self.customColorKey(for: scope, foreground: false)
             customHexes[foregroundKey] = customHexes[foregroundKey] ?? scope.defaultCustomForegroundHex
             customHexes[backgroundKey] = customHexes[backgroundKey] ?? scope.defaultCustomBackgroundHex
         }
-        customHexes[Self.customColorKey(for: .single, foreground: true)] =
-            customHexes[Self.customColorKey(for: .single, foreground: true)] ?? legacyForegroundHex
-        customHexes[Self.customColorKey(for: .single, foreground: false)] =
-            customHexes[Self.customColorKey(for: .single, foreground: false)] ?? legacyBackgroundHex
 
-        if !hasSavedAppearanceMode, appearanceMode == Self.systemMode, canvasPaletteID == "custom" {
+        if !hasSavedAppearanceMode, appearanceMode == Self.systemMode, canvasPaletteID == Self.customPaletteID {
             let scope: ThemeScope = PaletteColor(hex: legacyBackgroundHex).isDark ? .dark : .light
             customHexes[Self.customColorKey(for: scope, foreground: true)] = legacyForegroundHex
             customHexes[Self.customColorKey(for: scope, foreground: false)] = legacyBackgroundHex

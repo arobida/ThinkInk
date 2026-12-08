@@ -5,28 +5,29 @@ struct EditorTheme {
     let isDark: Bool
     let background: UIColor
     let foreground: UIColor
+    /// Derived once here: the contrast search is too costly to repeat per view read.
+    let secondaryForegroundColor: UIColor
+    let surfaceColor: UIColor
+
+    init(isDark: Bool, background: UIColor, foreground: UIColor) {
+        self.isDark = isDark
+        self.background = background
+        self.foreground = foreground
+        let backgroundColor = PaletteColor(color: Color(background))
+        let foregroundColor = PaletteColor(color: Color(foreground))
+        secondaryForegroundColor = foregroundColor
+            .blended(toward: backgroundColor, amount: 0.22)
+            .adjustedForTextContrast(against: backgroundColor)
+            .uiColor
+        let endpoint = backgroundColor.relativeLuminance > foregroundColor.relativeLuminance
+            ? PaletteColor.white
+            : PaletteColor.black
+        surfaceColor = backgroundColor.blended(toward: endpoint, amount: 0.14).uiColor
+    }
 
     var insertionPointColor: UIColor { accentColor }
 
     var accentColor: UIColor { foreground }
-
-    var secondaryForegroundColor: UIColor {
-        let backgroundColor = PaletteColor(color: Color(background))
-        let foregroundColor = PaletteColor(color: Color(foreground))
-        return foregroundColor
-            .blended(toward: backgroundColor, amount: 0.22)
-            .adjustedForTextContrast(against: backgroundColor)
-            .uiColor
-    }
-
-    var surfaceColor: UIColor {
-        let backgroundColor = PaletteColor(color: Color(background))
-        let foregroundColor = PaletteColor(color: Color(foreground))
-        let endpoint = backgroundColor.relativeLuminance > foregroundColor.relativeLuminance
-            ? PaletteColor.white
-            : PaletteColor.black
-        return backgroundColor.blended(toward: endpoint, amount: 0.14).uiColor
-    }
 
     var shadowColor: UIColor {
         foreground.withAlphaComponent(isDark ? 0.28 : 0.16)

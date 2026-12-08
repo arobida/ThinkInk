@@ -34,7 +34,7 @@ struct SettingsView: View {
 
     private func paletteName(for scope: ThemeScope) -> String {
         let id = settings.paletteID(for: scope)
-        if id == "custom" {
+        if id == SettingsStore.customPaletteID {
             return String(localized: "settings.canvas.custom.colors", defaultValue: "Custom colors")
         }
         return ThemePaletteCatalog.palette(id: id)?.name
@@ -43,7 +43,7 @@ struct SettingsView: View {
 
     private func paletteColors(for scope: ThemeScope) -> (foreground: PaletteColor, background: PaletteColor) {
         let id = settings.paletteID(for: scope)
-        if id == "custom" {
+        if id == SettingsStore.customPaletteID {
             return settings.customPaletteColors(for: scope)
         }
         let palette = ThemePaletteCatalog.palette(id: id) ?? ThemePaletteCatalog.all[0]
@@ -110,16 +110,16 @@ struct SettingsView: View {
 
                     if settings.appearanceMode == SettingsStore.systemMode {
                         themeRow(scope: .light, label: String(localized: "settings.canvas.light_theme", defaultValue: "Light theme"))
-                        if settings.paletteID(for: .light) == "custom" {
+                        if settings.paletteID(for: .light) == SettingsStore.customPaletteID {
                             customColorPickers(for: .light)
                         }
                         themeRow(scope: .dark, label: String(localized: "settings.canvas.dark_theme", defaultValue: "Dark theme"))
-                        if settings.paletteID(for: .dark) == "custom" {
+                        if settings.paletteID(for: .dark) == SettingsStore.customPaletteID {
                             customColorPickers(for: .dark)
                         }
                     } else {
                         themeRow(scope: .single, label: String(localized: "settings.canvas.palette", defaultValue: "Color theme"))
-                        if settings.paletteID(for: .single) == "custom" {
+                        if settings.paletteID(for: .single) == SettingsStore.customPaletteID {
                             customColorPickers(for: .single)
                         }
                     }

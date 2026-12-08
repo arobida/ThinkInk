@@ -43,7 +43,6 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     // Track which settings were last applied so updateUIView can detect changes
     private(set) var appliedAppearance: String = ""
     private(set) var appliedSyntaxTheme: String = ""
-    private(set) var appliedCanvasThemeIdentity: String = ""
     private(set) var appliedLineSpacing: Double = 1.0
     private(set) var appliedLetterSpacing: Double = 0.0
     var appliedWordWrap: Bool = true
@@ -106,7 +105,6 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     }
 
     func updateTheme() {
-        theme = SettingsStore.shared.editorTheme
         applyTheme()
     }
 
@@ -117,7 +115,6 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         let themeId = settings.syntaxTheme
         appliedAppearance = settings.canvasThemeIdentity
         appliedSyntaxTheme = themeId
-        appliedCanvasThemeIdentity = settings.canvasThemeIdentity
         let themeName = SyntaxThemeRegistry.cssResource(for: themeId, isDark: canvasTheme.isDark)
         let canvasBackground = canvasTheme.background
         let canvasForeground = canvasTheme.foreground
