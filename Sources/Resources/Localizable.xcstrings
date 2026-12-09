@@ -10,7 +10,7 @@
     "Continue" : {
 
     },
-    "Itsypad %@ (%@)" : {
+    "ThinkInk %@ (%@)" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21,7 +21,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Itsypad %1$@ (%2$@)"
+            "value" : "ThinkInk %1$@ (%2$@)"
           }
         },
         "es" : {
@@ -86,7 +86,7 @@
         }
       }
     },
-    "Itsypad crashed last time it ran" : {
+    "ThinkInk crashed last time it ran" : {
 
     },
     "Tab width: %lld" : {
@@ -5037,73 +5037,73 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Willkommen bei Itsypad für iOS\n\nEin kleiner, schneller Notizblock für die Hosentasche.\n\nDas kannst du damit machen:\n\n- [x] Itsypad herunterladen\n- [ ] Notizen, Ideen und Code-Schnipsel schreiben\n- [ ] Checklisten, Aufzählungen und nummerierte Listen nutzen\n- [ ] Itsypad für macOS ausprobieren\n- [ ] Zwischenablage-Verlauf vom Mac durchsuchen\n- [ ] Tabs über Geräte hinweg mit iCloud synchronisieren\n- [ ] In den Einstellungen zwischen Themes wechseln\n\nViel Spaß beim Schreiben! Schließe diesen Tab, wenn du loslegen möchtest."
+            "value" : "# Willkommen bei ThinkInk für iOS\n\nEin kleiner, schneller Notizblock für die Hosentasche.\n\nDas kannst du damit machen:\n\n- [x] ThinkInk herunterladen\n- [ ] Notizen, Ideen und Code-Schnipsel schreiben\n- [ ] Checklisten, Aufzählungen und nummerierte Listen nutzen\n- [ ] ThinkInk für macOS ausprobieren\n- [ ] Zwischenablage-Verlauf vom Mac durchsuchen\n- [ ] Tabs über Geräte hinweg mit iCloud synchronisieren\n- [ ] In den Einstellungen zwischen Themes wechseln\n\nViel Spaß beim Schreiben! Schließe diesen Tab, wenn du loslegen möchtest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "# Welcome to Itsypad for iOS\n\nA tiny, fast scratchpad that lives in your pocket.\n\nHere's what you can do:\n\n- [x] Download Itsypad\n- [ ] Write notes, ideas, code snippets\n- [ ] Use automatic checklists, bullet and numbered lists\n- [ ] Try Itsypad for macOS\n- [ ] Browse clipboard history from Mac\n- [ ] Sync tabs across devices with iCloud\n- [ ] Switch between themes in settings\n\nHappy writing! Close this tab whenever you're ready to start."
+            "value" : "# Welcome to ThinkInk for iOS\n\nA tiny, fast scratchpad that lives in your pocket.\n\nHere's what you can do:\n\n- [x] Download ThinkInk\n- [ ] Write notes, ideas, code snippets\n- [ ] Use automatic checklists, bullet and numbered lists\n- [ ] Try ThinkInk for macOS\n- [ ] Browse clipboard history from Mac\n- [ ] Sync tabs across devices with iCloud\n- [ ] Switch between themes in settings\n\nHappy writing! Close this tab whenever you're ready to start."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Bienvenido a Itsypad para iOS\n\nUn bloc de notas pequeño y rápido en tu bolsillo.\n\nEsto es lo que puedes hacer:\n\n- [x] Descargar Itsypad\n- [ ] Escribir notas, ideas, fragmentos de código\n- [ ] Usar listas de tareas, viñetas y listas numeradas\n- [ ] Probar Itsypad para macOS\n- [ ] Explorar el historial del portapapeles desde Mac\n- [ ] Sincronizar pestañas entre dispositivos con iCloud\n- [ ] Cambiar entre temas en ajustes\n\n¡A escribir! Cierra esta pestaña cuando estés listo para empezar."
+            "value" : "# Bienvenido a ThinkInk para iOS\n\nUn bloc de notas pequeño y rápido en tu bolsillo.\n\nEsto es lo que puedes hacer:\n\n- [x] Descargar ThinkInk\n- [ ] Escribir notas, ideas, fragmentos de código\n- [ ] Usar listas de tareas, viñetas y listas numeradas\n- [ ] Probar ThinkInk para macOS\n- [ ] Explorar el historial del portapapeles desde Mac\n- [ ] Sincronizar pestañas entre dispositivos con iCloud\n- [ ] Cambiar entre temas en ajustes\n\n¡A escribir! Cierra esta pestaña cuando estés listo para empezar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Bienvenue sur Itsypad pour iOS\n\nUn petit bloc-notes rapide dans votre poche.\n\nVoici ce que vous pouvez faire :\n\n- [x] Télécharger Itsypad\n- [ ] Écrire des notes, des idées, des extraits de code\n- [ ] Utiliser les listes de tâches, à puces et numérotées\n- [ ] Essayer Itsypad pour macOS\n- [ ] Parcourir l'historique du presse-papiers depuis Mac\n- [ ] Synchroniser les onglets entre appareils avec iCloud\n- [ ] Changer de thème dans les réglages\n\nBonne écriture ! Fermez cet onglet quand vous êtes prêt."
+            "value" : "# Bienvenue sur ThinkInk pour iOS\n\nUn petit bloc-notes rapide dans votre poche.\n\nVoici ce que vous pouvez faire :\n\n- [x] Télécharger ThinkInk\n- [ ] Écrire des notes, des idées, des extraits de code\n- [ ] Utiliser les listes de tâches, à puces et numérotées\n- [ ] Essayer ThinkInk pour macOS\n- [ ] Parcourir l'historique du presse-papiers depuis Mac\n- [ ] Synchroniser les onglets entre appareils avec iCloud\n- [ ] Changer de thème dans les réglages\n\nBonne écriture ! Fermez cet onglet quand vous êtes prêt."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Benvenuto su Itsypad per iOS\n\nUn piccolo e veloce blocco note tascabile.\n\nEcco cosa puoi fare:\n\n- [x] Scaricare Itsypad\n- [ ] Scrivere note, idee, frammenti di codice\n- [ ] Usare elenchi di controllo, puntati e numerati\n- [ ] Provare Itsypad per macOS\n- [ ] Sfogliare la cronologia degli appunti dal Mac\n- [ ] Sincronizzare le schede tra dispositivi con iCloud\n- [ ] Cambiare tema nelle impostazioni\n\nBuona scrittura! Chiudi questa scheda quando sei pronto per iniziare."
+            "value" : "# Benvenuto su ThinkInk per iOS\n\nUn piccolo e veloce blocco note tascabile.\n\nEcco cosa puoi fare:\n\n- [x] Scaricare ThinkInk\n- [ ] Scrivere note, idee, frammenti di codice\n- [ ] Usare elenchi di controllo, puntati e numerati\n- [ ] Provare ThinkInk per macOS\n- [ ] Sfogliare la cronologia degli appunti dal Mac\n- [ ] Sincronizzare le schede tra dispositivi con iCloud\n- [ ] Cambiare tema nelle impostazioni\n\nBuona scrittura! Chiudi questa scheda quando sei pronto per iniziare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Itsypad for iOS へようこそ\n\nポケットに入る小さくて高速なメモ帳。\n\nできること：\n\n- [x] Itsypad をダウンロード\n- [ ] メモ、アイデア、コードスニペットを書く\n- [ ] チェックリスト、箇条書き、番号付きリストを使う\n- [ ] macOS 版 Itsypad を試す\n- [ ] Mac のクリップボード履歴を閲覧\n- [ ] iCloud でデバイス間のタブを同期\n- [ ] 設定でテーマを切り替える\n\n楽しい執筆を！準備ができたらこのタブを閉じてください。"
+            "value" : "# ThinkInk for iOS へようこそ\n\nポケットに入る小さくて高速なメモ帳。\n\nできること：\n\n- [x] ThinkInk をダウンロード\n- [ ] メモ、アイデア、コードスニペットを書く\n- [ ] チェックリスト、箇条書き、番号付きリストを使う\n- [ ] macOS 版 ThinkInk を試す\n- [ ] Mac のクリップボード履歴を閲覧\n- [ ] iCloud でデバイス間のタブを同期\n- [ ] 設定でテーマを切り替える\n\n楽しい執筆を！準備ができたらこのタブを閉じてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Itsypad iOS에 오신 것을 환영합니다\n\n주머니 속 작고 빠른 메모장.\n\n할 수 있는 것들:\n\n- [x] Itsypad 다운로드\n- [ ] 메모, 아이디어, 코드 스니펫 작성\n- [ ] 체크리스트, 글머리 기호 목록, 번호 매기기 목록 사용\n- [ ] macOS용 Itsypad 사용해 보기\n- [ ] Mac의 클립보드 기록 탐색\n- [ ] iCloud로 기기 간 탭 동기화\n- [ ] 설정에서 테마 변경\n\n즐거운 작성 되세요! 시작할 준비가 되면 이 탭을 닫으세요."
+            "value" : "# ThinkInk iOS에 오신 것을 환영합니다\n\n주머니 속 작고 빠른 메모장.\n\n할 수 있는 것들:\n\n- [x] ThinkInk 다운로드\n- [ ] 메모, 아이디어, 코드 스니펫 작성\n- [ ] 체크리스트, 글머리 기호 목록, 번호 매기기 목록 사용\n- [ ] macOS용 ThinkInk 사용해 보기\n- [ ] Mac의 클립보드 기록 탐색\n- [ ] iCloud로 기기 간 탭 동기화\n- [ ] 설정에서 테마 변경\n\n즐거운 작성 되세요! 시작할 준비가 되면 이 탭을 닫으세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Witaj w Itsypad na iOS\n\nMały, szybki notatnik w Twojej kieszeni.\n\nOto co możesz zrobić:\n\n- [x] Pobrać Itsypad\n- [ ] Pisać notatki, pomysły, fragmenty kodu\n- [ ] Używać list zadań, punktowanych i numerowanych\n- [ ] Wypróbować Itsypad na macOS\n- [ ] Przeglądać historię schowka z Maca\n- [ ] Synchronizować karty między urządzeniami przez iCloud\n- [ ] Zmieniać motywy w ustawieniach\n\nMiłego pisania! Zamknij tę kartę, gdy będziesz gotowy, aby zacząć."
+            "value" : "# Witaj w ThinkInk na iOS\n\nMały, szybki notatnik w Twojej kieszeni.\n\nOto co możesz zrobić:\n\n- [x] Pobrać ThinkInk\n- [ ] Pisać notatki, pomysły, fragmenty kodu\n- [ ] Używać list zadań, punktowanych i numerowanych\n- [ ] Wypróbować ThinkInk na macOS\n- [ ] Przeglądać historię schowka z Maca\n- [ ] Synchronizować karty między urządzeniami przez iCloud\n- [ ] Zmieniać motywy w ustawieniach\n\nMiłego pisania! Zamknij tę kartę, gdy będziesz gotowy, aby zacząć."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Bem-vindo ao Itsypad para iOS\n\nUm bloco de notas pequeno e rápido no seu bolso.\n\nVeja o que você pode fazer:\n\n- [x] Baixar o Itsypad\n- [ ] Escrever notas, ideias e trechos de código\n- [ ] Usar listas de tarefas, com marcadores e numeradas\n- [ ] Experimentar o Itsypad para macOS\n- [ ] Navegar pelo histórico da área de transferência do Mac\n- [ ] Sincronizar abas entre dispositivos com o iCloud\n- [ ] Alternar entre temas nos ajustes\n\nBoa escrita! Feche esta aba quando estiver pronto para começar."
+            "value" : "# Bem-vindo ao ThinkInk para iOS\n\nUm bloco de notas pequeno e rápido no seu bolso.\n\nVeja o que você pode fazer:\n\n- [x] Baixar o ThinkInk\n- [ ] Escrever notas, ideias e trechos de código\n- [ ] Usar listas de tarefas, com marcadores e numeradas\n- [ ] Experimentar o ThinkInk para macOS\n- [ ] Navegar pelo histórico da área de transferência do Mac\n- [ ] Sincronizar abas entre dispositivos com o iCloud\n- [ ] Alternar entre temas nos ajustes\n\nBoa escrita! Feche esta aba quando estiver pronto para começar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# Добро пожаловать в Itsypad для iOS\n\nМаленький и быстрый блокнот, который всегда с собой.\n\nВот что можно делать:\n\n- [x] Скачать Itsypad\n- [ ] Записывать заметки, идеи, фрагменты кода\n- [ ] Использовать списки задач, маркированные и нумерованные списки\n- [ ] Попробовать Itsypad для macOS\n- [ ] Просматривать историю буфера обмена с Mac\n- [ ] Синхронизировать вкладки между устройствами через iCloud\n- [ ] Переключать темы в настройках\n\nПриятного использования! Закройте эту вкладку, когда будете готовы начать."
+            "value" : "# Добро пожаловать в ThinkInk для iOS\n\nМаленький и быстрый блокнот, который всегда с собой.\n\nВот что можно делать:\n\n- [x] Скачать ThinkInk\n- [ ] Записывать заметки, идеи, фрагменты кода\n- [ ] Использовать списки задач, маркированные и нумерованные списки\n- [ ] Попробовать ThinkInk для macOS\n- [ ] Просматривать историю буфера обмена с Mac\n- [ ] Синхронизировать вкладки между устройствами через iCloud\n- [ ] Переключать темы в настройках\n\nПриятного использования! Закройте эту вкладку, когда будете готовы начать."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# 欢迎使用 Itsypad iOS 版\n\n一个小巧、快速的随身记事本。\n\n你可以：\n\n- [x] 下载 Itsypad\n- [ ] 记录笔记、想法和代码片段\n- [ ] 使用清单、项目符号列表和编号列表\n- [ ] 试用 macOS 版 Itsypad\n- [ ] 浏览来自 Mac 的剪贴板历史\n- [ ] 通过 iCloud 在设备间同步标签页\n- [ ] 在设置中切换主题\n\n祝你写作愉快！准备好后关闭此标签页即可开始。"
+            "value" : "# 欢迎使用 ThinkInk iOS 版\n\n一个小巧、快速的随身记事本。\n\n你可以：\n\n- [x] 下载 ThinkInk\n- [ ] 记录笔记、想法和代码片段\n- [ ] 使用清单、项目符号列表和编号列表\n- [ ] 试用 macOS 版 ThinkInk\n- [ ] 浏览来自 Mac 的剪贴板历史\n- [ ] 通过 iCloud 在设备间同步标签页\n- [ ] 在设置中切换主题\n\n祝你写作愉快！准备好后关闭此标签页即可开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "# 歡迎使用 Itsypad iOS 版\n\n一個小巧、快速的隨身記事本。\n\n你可以：\n\n- [x] 下載 Itsypad\n- [ ] 記錄筆記、想法和程式碼片段\n- [ ] 使用檢查表、項目符號列表和編號列表\n- [ ] 試用 macOS 版 Itsypad\n- [ ] 瀏覽來自 Mac 的剪貼簿歷史\n- [ ] 透過 iCloud 在裝置間同步標籤頁\n- [ ] 在設定中切換主題\n\n祝你寫作愉快！準備好後關閉此標籤頁即可開始。"
+            "value" : "# 歡迎使用 ThinkInk iOS 版\n\n一個小巧、快速的隨身記事本。\n\n你可以：\n\n- [x] 下載 ThinkInk\n- [ ] 記錄筆記、想法和程式碼片段\n- [ ] 使用檢查表、項目符號列表和編號列表\n- [ ] 試用 macOS 版 ThinkInk\n- [ ] 瀏覽來自 Mac 的剪貼簿歷史\n- [ ] 透過 iCloud 在裝置間同步標籤頁\n- [ ] 在設定中切換主題\n\n祝你寫作愉快！準備好後關閉此標籤頁即可開始。"
           }
         }
       }
@@ -5114,73 +5114,73 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Willkommen bei Itsypad für iOS"
+            "value" : "Willkommen bei ThinkInk für iOS"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Welcome to Itsypad for iOS"
+            "value" : "Welcome to ThinkInk for iOS"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bienvenido a Itsypad para iOS"
+            "value" : "Bienvenido a ThinkInk para iOS"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bienvenue sur Itsypad pour iOS"
+            "value" : "Bienvenue sur ThinkInk pour iOS"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benvenuto su Itsypad per iOS"
+            "value" : "Benvenuto su ThinkInk per iOS"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Itsypad for iOS へようこそ"
+            "value" : "ThinkInk for iOS へようこそ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Itsypad iOS에 오신 것을 환영합니다"
+            "value" : "ThinkInk iOS에 오신 것을 환영합니다"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Witaj w Itsypad na iOS"
+            "value" : "Witaj w ThinkInk na iOS"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bem-vindo ao Itsypad para iOS"
+            "value" : "Bem-vindo ao ThinkInk para iOS"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добро пожаловать в Itsypad для iOS"
+            "value" : "Добро пожаловать в ThinkInk для iOS"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "欢迎使用 Itsypad iOS 版"
+            "value" : "欢迎使用 ThinkInk iOS 版"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歡迎使用 Itsypad iOS 版"
+            "value" : "歡迎使用 ThinkInk iOS 版"
           }
         }
       }

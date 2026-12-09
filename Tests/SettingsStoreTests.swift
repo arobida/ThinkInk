@@ -302,9 +302,9 @@ extension SettingsStoreTests {
 @MainActor
 extension SettingsStoreTests {
     func testMarkdownByDefaultSetsDefaultLanguage() {
-        XCTAssertEqual(store.defaultLanguage, "plain")
-        store.markdownByDefault = true
         XCTAssertEqual(store.defaultLanguage, "markdown")
-        XCTAssertTrue(SettingsStore(defaults: defaults).markdownByDefault)
+        store.markdownByDefault = false
+        XCTAssertEqual(store.defaultLanguage, "plain")
+        XCTAssertFalse(SettingsStore(defaults: defaults).markdownByDefault)
     }
 }

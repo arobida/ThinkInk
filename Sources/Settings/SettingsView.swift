@@ -211,7 +211,7 @@ struct SettingsView: View {
                         }
                     }
                 } footer: {
-                    Text("Itsypad \(appVersion) (\(appBuild))")
+                    Text("ThinkInk \(appVersion) (\(appBuild))")
                         .frame(maxWidth: .infinity)
                         .padding(.top, 8)
                 }

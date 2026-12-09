@@ -32,7 +32,7 @@ extension TabStoreTests {
 
     func testFirstLaunchCreatesWelcomeTab() {
         XCTAssertEqual(store.tabs.count, 1)
-        XCTAssertEqual(store.tabs.first?.name, "Welcome to Itsypad for iOS")
+        XCTAssertEqual(store.tabs.first?.name, "Welcome to ThinkInk")
         XCTAssertEqual(store.tabs.first?.language, "markdown")
         XCTAssertFalse(store.tabs.first!.content.isEmpty)
         XCTAssertNotNil(store.selectedTabID)

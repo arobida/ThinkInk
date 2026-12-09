@@ -51,7 +51,7 @@ private struct CrashReportView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Itsypad crashed last time it ran")
+            Text("ThinkInk crashed last time it ran")
                 .font(.headline)
             ScrollView {
                 Text(report)

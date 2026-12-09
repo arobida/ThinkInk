@@ -111,17 +111,15 @@ class TabStore: ObservableObject {
 
     static var welcomeContent: String {
         String(localized: "welcome.content", defaultValue: """
-        # Welcome to Itsypad for iOS
+        # Welcome to ThinkInk
 
         A tiny, fast scratchpad that lives in your pocket.
 
         Here's what you can do:
 
-        - [x] Download Itsypad
+        - [x] Download ThinkInk
         - [ ] Write notes, ideas, code snippets
         - [ ] Use automatic checklists, bullet and numbered lists
-        - [ ] Try Itsypad for macOS
-        - [ ] Browse clipboard history from Mac
         - [ ] Sync tabs across devices with iCloud
         - [ ] Switch between themes in settings
 
@@ -131,7 +129,7 @@ class TabStore: ObservableObject {
 
     func addWelcomeTab() {
         let tab = TabData(
-            name: String(localized: "welcome.tab_name", defaultValue: "Welcome to Itsypad for iOS"),
+            name: String(localized: "welcome.tab_name", defaultValue: "Welcome to ThinkInk"),
             content: Self.welcomeContent,
             language: "markdown",
             // Prose detection would otherwise downgrade the welcome text to plain
@@ -293,7 +291,7 @@ class TabStore: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .notTextFile(let name):
-                return "\"\(name)\" doesn't appear to be a text file and can't be opened in Itsypad."
+                return "\"\(name)\" doesn't appear to be a text file and can't be opened in ThinkInk."
             }
         }
     }
