@@ -34,7 +34,7 @@ jobs:
           echo "device=$DEVICE" >> "$GITHUB_OUTPUT"
       - name: Run tests
         run: >
-          xcodebuild test -scheme Itsypad
+          xcodebuild test -scheme ThinkInk
           -destination 'platform=iOS Simulator,name=${{ steps.simulator.outputs.device }}'
           -quiet
           CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO

@@ -1,5 +1,5 @@
 import XCTest
-@testable import ItsypadCore
+@testable import ThinkInkCore
 
 /// Reproduces tap-to-place-caret after pasting: the caret must land on the
 /// tapped line, not collapse to the top line. Uses the same manually built

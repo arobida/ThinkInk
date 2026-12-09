@@ -82,9 +82,9 @@ class TabStore: ObservableObject {
             self.sessionURL = sessionURL
         } else {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-            let itsypadDir = appSupport.appendingPathComponent("Itsypad")
-            try? FileManager.default.createDirectory(at: itsypadDir, withIntermediateDirectories: true)
-            self.sessionURL = itsypadDir.appendingPathComponent("session.json")
+            let thinkinkDir = appSupport.appendingPathComponent("ThinkInk")
+            try? FileManager.default.createDirectory(at: thinkinkDir, withIntermediateDirectories: true)
+            self.sessionURL = thinkinkDir.appendingPathComponent("session.json")
         }
 
         restoreSession()

@@ -1,5 +1,5 @@
 import XCTest
-@testable import ItsypadCore
+@testable import ThinkInkCore
 
 nonisolated final class SyntaxThemeTests: XCTestCase {}
 

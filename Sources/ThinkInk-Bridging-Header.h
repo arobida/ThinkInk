@@ -9,11 +9,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// an entitlement – `CKContainer(identifier:)` without an iCloud container and
 /// `registerForRemoteNotifications()` without `aps-environment` both do. Those
 /// must degrade to "feature unavailable" rather than terminate the app.
-BOOL ItsypadPerformCatchingExceptions(NS_NOESCAPE void (^block)(void));
+BOOL ThinkInkPerformCatchingExceptions(NS_NOESCAPE void (^block)(void));
 
 /// Writes the name, reason and stack of a fatal exception or signal to
-/// `Documents/itsypad-last-crash.txt`, which the next launch surfaces in the
+/// `Documents/thinkink-last-crash.txt`, which the next launch surfaces in the
 /// UI so the crash reason survives an app the system just killed.
-BOOL ItsypadInstallCrashReporter(void);
+BOOL ThinkInkInstallCrashReporter(void);
 
 NS_ASSUME_NONNULL_END

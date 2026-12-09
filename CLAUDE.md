@@ -1,4 +1,4 @@
-# Itsypad
+# ThinkInk
 
 iOS scratchpad and clipboard manager. Swift, UIKit, SwiftUI.
 
@@ -6,8 +6,8 @@ iOS scratchpad and clipboard manager. Swift, UIKit, SwiftUI.
 
 ```bash
 xcodegen generate
-xcodebuild -scheme Itsypad -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' build
-xcodebuild -scheme Itsypad -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' test
+xcodebuild -scheme ThinkInk -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' build
+xcodebuild -scheme ThinkInk -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 Always run `xcodegen generate` after changing `project.yml` or adding/removing source files.

@@ -7,7 +7,7 @@ enum ImageAttachmentStore {
 
     static var directory: URL {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let dir = appSupport.appendingPathComponent("Itsypad/Attachments")
+        let dir = appSupport.appendingPathComponent("ThinkInk/Attachments")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }

@@ -35,7 +35,7 @@ class SettingsStore: ObservableObject {
         }
     }
 
-    /// Whether the device is in dark mode. ItsypadApp keeps this in step with
+    /// Whether the device is in dark mode. ThinkInkApp keeps this in step with
     /// the device appearance; it is not persisted.
     @Published var systemIsDark = false
 

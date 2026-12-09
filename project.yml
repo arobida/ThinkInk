@@ -1,4 +1,4 @@
-name: itsypad-ios
+name: thinkink-ios
 options:
   bundleIdPrefix: com.arobida
   deploymentTarget:
@@ -29,18 +29,18 @@ settings:
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
 
 targets:
-  Itsypad:
+  ThinkInk:
     type: application
     platform: iOS
     sources:
       - path: Sources
         excludes:
           - Info.plist
-          - itsypad-ios.entitlements
+          - thinkink-ios.entitlements
     info:
       path: Sources/Info.plist
       properties:
-        CFBundleDisplayName: Itsypad
+        CFBundleDisplayName: ThinkInk
         LSApplicationCategoryType: public.app-category.productivity
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -60,16 +60,16 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.arobida.thinkink
-        PRODUCT_NAME: Itsypad
-        PRODUCT_MODULE_NAME: ItsypadCore
+        PRODUCT_NAME: ThinkInk
+        PRODUCT_MODULE_NAME: ThinkInkCore
         # Must live here, not in the project-level base: XcodeGen's iOS preset
         # writes CODE_SIGN_IDENTITY = "iPhone Developer" into every app config,
         # and target settings win over project settings.
         CODE_SIGN_IDENTITY: "Apple Development"
         MARKETING_VERSION: "1.2.1"
         CURRENT_PROJECT_VERSION: "12101"
-        CODE_SIGN_ENTITLEMENTS: Sources/itsypad-ios.entitlements
-        SWIFT_OBJC_BRIDGING_HEADER: "$(SRCROOT)/Sources/Itsypad-Bridging-Header.h"
+        CODE_SIGN_ENTITLEMENTS: Sources/thinkink-ios.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: "$(SRCROOT)/Sources/ThinkInk-Bridging-Header.h"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -78,16 +78,16 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: ThinkInk
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
 
-  ItsypadTests:
+  ThinkInkTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: Tests
     dependencies:
-      - target: Itsypad
+      - target: ThinkInk
     settings:
       base:
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         GENERATE_INFOPLIST_FILE: true
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Itsypad.app/Itsypad"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ThinkInk.app/ThinkInk"
         BUNDLE_LOADER: "$(TEST_HOST)"

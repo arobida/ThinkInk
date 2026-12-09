@@ -59,22 +59,22 @@ static void ExceptionHandler(NSException *exception) {
     WriteCrashReport(text.UTF8String);
 }
 
-BOOL ItsypadPerformCatchingExceptions(NS_NOESCAPE void (^block)(void)) {
+BOOL ThinkInkPerformCatchingExceptions(NS_NOESCAPE void (^block)(void)) {
     @try {
         block();
         return YES;
     } @catch (NSException *exception) {
-        NSLog(@"[Itsypad] Caught %@: %@", exception.name, exception.reason);
+        NSLog(@"[ThinkInk] Caught %@: %@", exception.name, exception.reason);
         return NO;
     }
 }
 
-BOOL ItsypadInstallCrashReporter(void) {
+BOOL ThinkInkInstallCrashReporter(void) {
     if (crashReportPath[0] == '\0') {
         NSArray<NSString *> *documents =
             NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
         if (documents.count == 0) return NO;
-        snprintf(crashReportPath, sizeof crashReportPath, "%s/itsypad-last-crash.txt",
+        snprintf(crashReportPath, sizeof crashReportPath, "%s/thinkink-last-crash.txt",
                  documents.firstObject.UTF8String);
     }
     // NSExceptions (CloudKit entitlement checks, unbalanced calls, …) arrive

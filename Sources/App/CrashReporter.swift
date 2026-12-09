@@ -1,12 +1,12 @@
 import SwiftUI
 
 /// Reads and clears the crash report the Objective-C side writes to
-/// `Documents/itsypad-last-crash.txt` when the previous run died.
+/// `Documents/thinkink-last-crash.txt` when the previous run died.
 enum CrashReporter {
     static var reportURL: URL? {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
             .first?
-            .appendingPathComponent("itsypad-last-crash.txt")
+            .appendingPathComponent("thinkink-last-crash.txt")
     }
 
     static func storedReport() -> String? {

@@ -191,25 +191,8 @@ struct SettingsView: View {
                 .listRowBackground(themeSurface)
                 .shadow(color: themeShadow.opacity(0.32), radius: 8, x: 0, y: 3)
 
+                // Website and community links: none yet
                 Section {
-                    Link(destination: URL(string: "https://itsypad.app")!) {
-                        HStack {
-                            Text(String(localized: "settings.about.website", defaultValue: "itsypad.app"))
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                                .font(.footnote)
-                                .foregroundStyle(themeSecondaryForeground)
-                        }
-                    }
-                    Link(destination: URL(string: "https://github.com/nickustinov/itsypad-macos/discussions")!) {
-                        HStack {
-                            Text(String(localized: "settings.about.community", defaultValue: "Community"))
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                                .font(.footnote)
-                                .foregroundStyle(themeSecondaryForeground)
-                        }
-                    }
                 } footer: {
                     Text("ThinkInk \(appVersion) (\(appBuild))")
                         .frame(maxWidth: .infinity)

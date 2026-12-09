@@ -4,7 +4,7 @@ import UIKit
 nonisolated final class MarkdownDecoration: NSObject {
     enum Kind { case checkbox(checked: Bool), bullet, rule, codeBlock, quote }
 
-    static let key = NSAttributedString.Key("ItsypadMarkdownDecoration")
+    static let key = NSAttributedString.Key("ThinkInkMarkdownDecoration")
 
     let kind: Kind
     let color: UIColor

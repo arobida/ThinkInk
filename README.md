@@ -1,11 +1,10 @@
-# Itsypad for iOS
+# ThinkInk for iOS
 
-[![Tests](https://github.com/nickustinov/itsypad-ios/actions/workflows/tests.yml/badge.svg)](https://github.com/nickustinov/itsypad-ios/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Swift 6.4](https://img.shields.io/badge/swift-6.4-orange.svg)](https://swift.org)
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-brightgreen.svg)](https://www.apple.com/ios/)
 
-The iOS companion to [Itsypad](https://itsypad.app) – a tiny, fast scratchpad and clipboard manager. Syncs your scratch tabs and clipboard history across all your devices via iCloud.
+The iOS companion to ThinkInk – a tiny, fast scratchpad and clipboard manager. Syncs your scratch tabs and clipboard history across all your devices via iCloud.
 
 ## Features
 
@@ -32,12 +31,12 @@ The iOS companion to [Itsypad](https://itsypad.app) – a tiny, fast scratchpad 
 
 ```bash
 xcodegen generate
-open itsypad-ios.xcodeproj
+open thinkink-ios.xcodeproj
 ```
 
 ## Localization
 
-Itsypad uses a Swift String Catalog (`Sources/Resources/Localizable.xcstrings`) for localization. Translations are managed via [Lokalise](https://lokalise.com).
+ThinkInk uses a Swift String Catalog (`Sources/Resources/Localizable.xcstrings`) for localization. Translations are managed via [Lokalise](https://lokalise.com).
 
 Languages: English (base), Spanish, French, German, Russian, Japanese, Simplified Chinese, Traditional Chinese, Korean, Portuguese (Brazil), Italian, Polish.
 

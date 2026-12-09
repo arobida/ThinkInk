@@ -12,7 +12,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         // no `aps-environment` entitlement (a simulator build signed without a
         // provisioning profile, for instance), so it is guarded rather than
         // fatal – push delivery degrades, the app still launches.
-        ItsypadPerformCatchingExceptions {
+        ThinkInkPerformCatchingExceptions {
             application.registerForRemoteNotifications()
         }
         return true

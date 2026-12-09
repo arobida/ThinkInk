@@ -1,9 +1,9 @@
 # CloudKit sync
 
-Both the macOS and iOS itsypad apps sync data via CloudKit using `CKSyncEngine` (macOS 14+ / iOS 17+). This replaces the previous `NSUbiquitousKeyValueStore` approach, which had a 1MB total limit and required full-data rewrites on every change.
+Both the macOS and iOS thinkink apps sync data via CloudKit using `CKSyncEngine` (macOS 14+ / iOS 17+). This replaces the previous `NSUbiquitousKeyValueStore` approach, which had a 1MB total limit and required full-data rewrites on every change.
 
-- **Container:** `iCloud.com.nickustinov.itsypad` (private database)
-- **Zone:** `ItsypadData` (single custom zone for both record types)
+- **Container:** `iCloud.com.arobida.thinkink` (private database)
+- **Zone:** `ThinkInkData` (single custom zone for both record types)
 - **Toggle:** `SettingsStore.icloudSync` (persisted in `UserDefaults`)
 - **Schema:** must be deployed from Development to Production via [CloudKit Console](https://icloud.developer.apple.com) before release builds work
 
@@ -107,12 +107,12 @@ struct CloudClipboardRecord {
 ## State persistence
 
 `CKSyncEngine` emits `.stateUpdate` events with serialized state (change tokens, pending changes). Persisted at:
-- macOS: `~/Library/Application Support/Itsypad/cloud-sync-state.data`
-- iOS: `<app-container>/Library/Application Support/Itsypad/cloud-sync-state.data`
+- macOS: `~/Library/Application Support/ThinkInk/cloud-sync-state.data`
+- iOS: `<app-container>/Library/Application Support/ThinkInk/cloud-sync-state.data`
 
 Local cache of `CKRecord` system fields (for conflict detection):
-- macOS: `~/Library/Application Support/Itsypad/cloud-record-metadata.json`
-- iOS: `<app-container>/Library/Application Support/Itsypad/cloud-record-metadata.json`
+- macOS: `~/Library/Application Support/ThinkInk/cloud-record-metadata.json`
+- iOS: `<app-container>/Library/Application Support/ThinkInk/cloud-record-metadata.json`
 
 
 ## Integration points in stores
@@ -147,7 +147,7 @@ Local cache of `CKRecord` system fields (for conflict detection):
 ```xml
 <key>com.apple.developer.icloud-container-identifiers</key>
 <array>
-    <string>iCloud.com.nickustinov.itsypad</string>
+    <string>iCloud.com.arobida.thinkink</string>
 </array>
 <key>com.apple.developer.icloud-container-environment</key>
 <string>Production</string>
@@ -159,7 +159,7 @@ Local cache of `CKRecord` system fields (for conflict detection):
 
 ### Developer ID builds only (macOS direct/DMG)
 
-Xcode automatically injects `application-identifier`, `team-identifier`, and `keychain-access-groups` during signing. The manual `codesign` in the build script does not – these must be explicitly included in `itsypad-direct.entitlements`:
+Xcode automatically injects `application-identifier`, `team-identifier`, and `keychain-access-groups` during signing. The manual `codesign` in the build script does not – these must be explicitly included in `thinkink-direct.entitlements`:
 
 ```xml
 <key>com.apple.application-identifier</key>
@@ -184,7 +184,7 @@ No extra entitlements needed beyond the common ones – Xcode's automatic signin
 The CloudKit schema is auto-created in the **Development** environment when running from Xcode. Before any release build (Developer ID, App Store, or TestFlight) will work, the schema must be deployed to **Production**:
 
 1. Go to [CloudKit Console](https://icloud.developer.apple.com)
-2. Select `iCloud.com.nickustinov.itsypad`
+2. Select `iCloud.com.arobida.thinkink`
 3. Verify `ScratchTab` and `ClipboardEntry` record types exist in Development
 4. Click **Deploy Schema Changes** to push to Production
 

@@ -32,7 +32,7 @@ final class CloudSyncEngine {
     }
 
     private static let containerID = "iCloud.com.arobida.thinkink"
-    private static let zoneName = "ItsypadData"
+    private static let zoneName = "ThinkInkData"
 
     /// Bump this to force a full re-sync (clears stale metadata and change tokens).
     private static let syncVersion = 2
@@ -53,10 +53,10 @@ final class CloudSyncEngine {
 
     init() {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let itsypadDir = appSupport.appendingPathComponent("Itsypad")
-        try? FileManager.default.createDirectory(at: itsypadDir, withIntermediateDirectories: true)
-        stateURL = itsypadDir.appendingPathComponent("cloud-sync-state.data")
-        metadataURL = itsypadDir.appendingPathComponent("cloud-record-metadata.json")
+        let thinkinkDir = appSupport.appendingPathComponent("ThinkInk")
+        try? FileManager.default.createDirectory(at: thinkinkDir, withIntermediateDirectories: true)
+        stateURL = thinkinkDir.appendingPathComponent("cloud-sync-state.data")
+        metadataURL = thinkinkDir.appendingPathComponent("cloud-record-metadata.json")
 
         loadRecordMetadata()
     }
@@ -92,7 +92,7 @@ final class CloudSyncEngine {
             // simulator build with no signing identity. Degrade to "sync
             // unavailable" instead of taking the app down at launch.
             var created: CKContainer?
-            let createdContainer = ItsypadPerformCatchingExceptions {
+            let createdContainer = ThinkInkPerformCatchingExceptions {
                 let ckContainer = CKContainer(identifier: Self.containerID)
                 database = ckContainer.privateCloudDatabase
                 created = ckContainer
@@ -130,7 +130,7 @@ final class CloudSyncEngine {
         // CKSyncEngine's initialisation touches CloudKit before the first
         // exchange and can raise the same no-entitlement exception as
         // CKContainer; degrade to "sync unavailable" the same way.
-        let engineCreated = ItsypadPerformCatchingExceptions {
+        let engineCreated = ThinkInkPerformCatchingExceptions {
             syncEngine = CKSyncEngine(configuration)
         }
         guard engineCreated, syncEngine != nil else {

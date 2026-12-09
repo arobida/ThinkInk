@@ -33,7 +33,7 @@ struct EditorTheme {
         foreground.withAlphaComponent(isDark ? 0.28 : 0.16)
     }
 
-    // MARK: - Hardcoded fallback (Itsypad)
+    // MARK: - Hardcoded fallback (ThinkInk)
 
     static let dark = EditorTheme(
         isDark: true,

@@ -21,9 +21,9 @@ class ClipboardStore: ObservableObject {
             self.persistenceURL = persistenceURL
         } else {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-            let itsypadDir = appSupport.appendingPathComponent("Itsypad")
-            try? FileManager.default.createDirectory(at: itsypadDir, withIntermediateDirectories: true)
-            self.persistenceURL = itsypadDir.appendingPathComponent("clipboard.json")
+            let thinkinkDir = appSupport.appendingPathComponent("ThinkInk")
+            try? FileManager.default.createDirectory(at: thinkinkDir, withIntermediateDirectories: true)
+            self.persistenceURL = thinkinkDir.appendingPathComponent("clipboard.json")
         }
         restore()
 

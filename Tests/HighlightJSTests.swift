@@ -1,13 +1,13 @@
 import XCTest
 import UIKit
-@testable import ItsypadCore
+@testable import ThinkInkCore
 
 // XCTestCase's inherited initializers are nonisolated, so the class itself
 // cannot be main-actor isolated: the tests live in a main-actor extension.
 nonisolated final class HighlightJSTests: XCTestCase {
     private static let hljs: HighlightJS = {
         let h = HighlightJS()
-        // The former bundled Itsypad dark theme, fixed so token colours stay predictable
+        // The former bundled ThinkInk dark theme, fixed so token colours stay predictable
         h.setTheme(css: #"pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5px}.hljs{color:#d4d4d4;background:#25252c}.hljs-keyword{color:#ff6188}.hljs-built_in{color:#a9dc76}.hljs-type{color:#78dce8}.hljs-literal{color:#ab9df2}.hljs-number{color:#ab9df2}.hljs-operator{color:#ff6188}.hljs-punctuation{color:#939293}.hljs-property{color:#78dce8}.hljs-regexp{color:#ffd866}.hljs-string{color:#ffd866}.hljs-char.escape_{color:#fc9867}.hljs-subst{color:#fc9867}.hljs-symbol{color:#ab9df2}.hljs-variable{color:#78dce8}.hljs-variable.language_{color:#fc9867}.hljs-variable.constant_{color:#ab9df2}.hljs-title{color:#a9dc76}.hljs-title.class_{color:#78dce8}.hljs-title.function_{color:#a9dc76}.hljs-params{color:#fc9867}.hljs-comment{color:#727072}.hljs-doctag{color:#ff6188}.hljs-meta{color:#ff6188}.hljs-section{color:#ff6188}.hljs-tag{color:#ff6188}.hljs-name{color:#ff6188}.hljs-attr{color:#a9dc76}.hljs-attribute{color:#a9dc76}.hljs-bullet{color:#ff6188}.hljs-code{color:#ffd866}.hljs-emphasis{color:#ab9df2;font-style:italic}.hljs-strong{color:#fc9867;font-weight:700}.hljs-formula{color:#78dce8}.hljs-link{color:#78dce8;font-style:italic}.hljs-quote{color:#727072;font-style:italic}.hljs-selector-tag{color:#ff6188}.hljs-selector-id{color:#78dce8}.hljs-selector-class{color:#a9dc76}.hljs-selector-attr{color:#fc9867}.hljs-selector-pseudo{color:#78dce8}.hljs-template-tag{color:#fc9867}.hljs-template-variable{color:#fc9867}.hljs-addition{color:#a9dc76;background:rgba(169,220,118,.15)}.hljs-deletion{color:#ff6188;background:rgba(255,97,136,.15)}"#)
         return h
     }()
@@ -140,13 +140,13 @@ extension HighlightJSTests {
     }
 
     func testSwift() {
-        let code = "import SwiftUI\n\n// comment\nstruct App {\n    let name = \"Itsypad\"\n    func run() {\n        guard let x = opt else { return }\n        print(x)\n    }\n}"
+        let code = "import SwiftUI\n\n// comment\nstruct App {\n    let name = \"ThinkInk\"\n    func run() {\n        guard let x = opt else { return }\n        print(x)\n    }\n}"
         let result = detectAndHighlight(code, expected: "swift")
 
         assertToken("// comment", in: result, hasColor: Self.comment)
         assertToken("struct", in: result, hasColor: Self.keyword)
         assertToken("let", in: result, hasColor: Self.keyword)
-        assertToken("\"Itsypad\"", in: result, hasColor: Self.string_)
+        assertToken("\"ThinkInk\"", in: result, hasColor: Self.string_)
         assertToken("func", in: result, hasColor: Self.keyword)
         assertToken("guard", in: result, hasColor: Self.keyword)
     }
@@ -216,11 +216,11 @@ extension HighlightJSTests {
     }
 
     func testJSON() {
-        let code = "{\n    \"name\": \"Itsypad\",\n    \"version\": 1,\n    \"enabled\": true,\n    \"data\": null,\n    \"features\": [\"editor\", \"clipboard\"],\n    \"settings\": {\n        \"theme\": \"dark\",\n        \"fontSize\": 14\n    }\n}"
+        let code = "{\n    \"name\": \"ThinkInk\",\n    \"version\": 1,\n    \"enabled\": true,\n    \"data\": null,\n    \"features\": [\"editor\", \"clipboard\"],\n    \"settings\": {\n        \"theme\": \"dark\",\n        \"fontSize\": 14\n    }\n}"
         let result = detectAndHighlight(code, expected: "json")
 
         assertToken("\"name\"", in: result, hasColor: Self.attr)
-        assertToken("\"Itsypad\"", in: result, hasColor: Self.string_)
+        assertToken("\"ThinkInk\"", in: result, hasColor: Self.string_)
         assertToken("1", in: result, hasColor: Self.number_)
         assertToken("true", in: result, hasColor: Self.keyword)
         assertToken("null", in: result, hasColor: Self.keyword)
@@ -293,7 +293,7 @@ extension HighlightJSTests {
     }
 
     func testYAML() {
-        let code = "# comment\nname: Itsypad\nversion: 1.0\nenabled: true"
+        let code = "# comment\nname: ThinkInk\nversion: 1.0\nenabled: true"
         let result = highlight(code, as: "yaml")
 
         assertToken("# comment", in: result, hasColor: Self.comment)

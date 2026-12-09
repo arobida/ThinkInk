@@ -2,7 +2,7 @@ import Foundation
 
 /// Builds highlight.js CSS from the active canvas colours, so syntax
 /// colouring always matches the theme. Hue roles come from the former
-/// Itsypad syntax theme. Each one is tinted toward the canvas foreground
+/// ThinkInk syntax theme. Each one is tinted toward the canvas foreground
 /// and then pushed to readable contrast against the canvas background.
 enum SyntaxTheme {
     private enum Role: CaseIterable {

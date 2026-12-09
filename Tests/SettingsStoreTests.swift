@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import ItsypadCore
+@testable import ThinkInkCore
 
 // XCTestCase's inherited initializers are nonisolated, so the class itself
 // cannot be main-actor isolated: the tests live in a main-actor extension.
@@ -10,7 +10,7 @@ nonisolated final class SettingsStoreTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        let name = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        let name = "com.arobida.thinkink.test.\(UUID().uuidString)"
         suiteName = name
         // XCTest runs setUp on the main thread; the store is main-actor
         // isolated, so it is built inside that isolation.
@@ -224,7 +224,7 @@ extension SettingsStoreTests {
     // MARK: - Load from pre-populated defaults
 
     func testLoadFromPrePopulatedDefaults() {
-        let preSuiteName = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        let preSuiteName = "com.arobida.thinkink.test.\(UUID().uuidString)"
         let preDefaults = UserDefaults(suiteName: preSuiteName)!
         preDefaults.set(18.0, forKey: "editorFontSize")
         preDefaults.set("theme", forKey: "appearanceMode")
@@ -241,7 +241,7 @@ extension SettingsStoreTests {
     }
 
     func testLegacyDarkAppearanceMigratesToThemeModeWithDarkTheme() {
-        let name = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        let name = "com.arobida.thinkink.test.\(UUID().uuidString)"
         let legacy = UserDefaults(suiteName: name)!
         legacy.set("dark", forKey: "appearanceOverride")
 
@@ -253,7 +253,7 @@ extension SettingsStoreTests {
     }
 
     func testLegacySystemAppearanceMigratesToSystemMode() {
-        let name = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        let name = "com.arobida.thinkink.test.\(UUID().uuidString)"
         let legacy = UserDefaults(suiteName: name)!
         legacy.set("system", forKey: "appearanceOverride")
 
@@ -264,7 +264,7 @@ extension SettingsStoreTests {
     }
 
     func testLegacySystemCustomPaletteMigratesToMatchingSlot() {
-        let name = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        let name = "com.arobida.thinkink.test.\(UUID().uuidString)"
         let legacy = UserDefaults(suiteName: name)!
         legacy.set("system", forKey: "appearanceOverride")
         legacy.set("custom", forKey: "canvasPaletteID")
@@ -282,7 +282,7 @@ extension SettingsStoreTests {
     }
 
     func testLegacyThemeModeCustomPaletteMigratesToSingleSlot() {
-        let name = "com.nickustinov.itsypad.test.\(UUID().uuidString)"
+        let name = "com.arobida.thinkink.test.\(UUID().uuidString)"
         let legacy = UserDefaults(suiteName: name)!
         legacy.set("dark", forKey: "appearanceOverride")
         legacy.set("custom", forKey: "canvasPaletteID")

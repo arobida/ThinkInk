@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import ItsypadCore
+@testable import ThinkInkCore
 
 // XCTestCase's inherited initializers are nonisolated, so the class itself
 // cannot be main-actor isolated: the tests live in a main-actor extension.

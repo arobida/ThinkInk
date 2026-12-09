@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct ItsypadApp: App {
+struct ThinkInkApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var tabStore = TabStore.shared
@@ -10,7 +10,7 @@ struct ItsypadApp: App {
     init() {
         // First of all: so that if anything below kills the process, the next
         // launch can show why it happened.
-        ItsypadInstallCrashReporter()
+        ThinkInkInstallCrashReporter()
         CloudSyncEngine.shared.startIfEnabled()
     }
 

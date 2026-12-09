@@ -1,6 +1,6 @@
 # G2 sync
 
-Notes sync between the Itsypad macOS/iOS app and the G2 glasses app, via a Vercel-hosted API with Redis Cloud as the data store.
+Notes sync between the ThinkInk macOS/iOS app and the G2 glasses app, via a Vercel-hosted API with Redis Cloud as the data store.
 
 
 ## Why not CloudKit directly?
@@ -29,7 +29,7 @@ For development, the Even Hub simulator loads the app from localhost. For produc
 ## Architecture overview
 
 ```
-Itsypad macOS/iOS              Vercel (API + Redis)           G2 web app
+ThinkInk macOS/iOS              Vercel (API + Redis)           G2 web app
 ─────────────────              ────────────────────           ──────────
                                                               Hosted on Vercel as
                                                               static site (Even Hub
@@ -62,7 +62,7 @@ Update local store
 
 ### 1. macOS/iOS app generates a code
 
-When the user enables "Even G2 sync" in Itsypad settings:
+When the user enables "Even G2 sync" in ThinkInk settings:
 
 1. Generate a 6-character alphanumeric code (uppercase, e.g. `AX73NA`)
 2. Generate a random session secret
@@ -98,7 +98,7 @@ User enters the code in the settings panel on the web page:
    ```
 5. Delete the pairing code from Redis
 6. Return the session token to the G2 web app
-7. G2 web app stores the token in `localStorage` key `itsypad:session-token`
+7. G2 web app stores the token in `localStorage` key `thinkink:session-token`
 
 ### 3. macOS/iOS app confirms the link
 
@@ -137,7 +137,7 @@ All values are stored as JSON strings.
 
 ### Push from macOS/iOS
 
-When a note is created, edited, or deleted in Itsypad:
+When a note is created, edited, or deleted in ThinkInk:
 
 ```
 PUT /api/notes
@@ -229,7 +229,7 @@ When the G2 app fetches updated notes and the user is currently viewing a note t
 
 ## API routes
 
-All routes are in `itsypad-app` (the itsypad.app Next.js project), under `src/app/api/`.
+All routes are in `thinkink-app` (the thinkink.app Next.js project), under `src/app/api/`.
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
@@ -244,9 +244,9 @@ All routes are in `itsypad-app` (the itsypad.app Next.js project), under `src/ap
 
 ## Implementation
 
-### itsypad-app (Next.js on Vercel)
+### thinkink-app (Next.js on Vercel)
 
-The API is implemented in the existing `itsypad-app` repo (itsypad.app landing page + API).
+The API is implemented in the existing `thinkink-app` repo (thinkink.app landing page + API).
 
 ```
 src/
@@ -277,7 +277,7 @@ src/
 Using Redis Cloud (redislabs.com) as the data store. Standard Redis protocol over TCP. The `ioredis` client connects using the `REDIS_URL` connection string.
 
 
-### G2 web app (itsypad-even-g2)
+### G2 web app (thinkink-even-g2)
 
 - Replace mock `store.ts` with a sync client that fetches from `/api/notes`
 - Add polling loop (30s interval) in `app.ts`
@@ -285,7 +285,7 @@ Using Redis Cloud (redislabs.com) as the data store. Standard Redis protocol ove
 - Handle live refresh when notes change while viewing
 - Session token management in `localStorage`
 
-### Itsypad macOS
+### ThinkInk macOS
 
 - Add "Even G2 sync" toggle in settings (General tab)
 - Pairing code generation and display UI
@@ -293,7 +293,7 @@ Using Redis Cloud (redislabs.com) as the data store. Standard Redis protocol ove
 - Poll for voice notes from G2
 - Unpair action (revoke session)
 
-### Itsypad iOS (future)
+### ThinkInk iOS (future)
 
 - Same as macOS – toggle, pairing code, push/poll, unpair
 

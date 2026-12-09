@@ -1,6 +1,6 @@
 import XCTest
 import UIKit
-@testable import ItsypadCore
+@testable import ThinkInkCore
 
 nonisolated final class MarkdownLivePreviewTests: XCTestCase {}
 

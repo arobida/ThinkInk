@@ -27,7 +27,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     var font: UIFont = .monospacedSystemFont(ofSize: 16, weight: .regular)
 
     private static let highlightJS = HighlightJS.shared
-    private static let highlightQueue = DispatchQueue(label: "Itsypad.SyntaxHighlight", qos: .userInitiated)
+    private static let highlightQueue = DispatchQueue(label: "ThinkInk.SyntaxHighlight", qos: .userInitiated)
 
     private(set) var theme: EditorTheme = SettingsStore.shared.editorTheme
     private(set) var themeBackgroundColor: UIColor = SettingsStore.shared.editorTheme.background
@@ -51,7 +51,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     var gutterWidthConstraint: NSLayoutConstraint?
 
     // Custom attribute key for clickable link URLs
-    static let linkURLKey = NSAttributedString.Key("ItsypadLinkURL")
+    static let linkURLKey = NSAttributedString.Key("ThinkInkLinkURL")
 
     // Pre-compiled regex patterns
     private static let urlRegex = try! NSRegularExpression(
