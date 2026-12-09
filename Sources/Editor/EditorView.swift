@@ -147,6 +147,9 @@ struct EditorView: UIViewRepresentable {
             // instance while the text view (and its gestures) are cached per tab.
             textView.installTapHandling()
 
+            // Base font for typing into an empty document
+            textView.font = settings.editorFont
+
             // Apply initial word wrap setting
             textView.wrapsLines = settings.wordWrap
             coordinator.appliedWordWrap = settings.wordWrap
@@ -191,15 +194,12 @@ struct EditorView: UIViewRepresentable {
             }
         }
 
-        // Update settings – only set textView.font when it actually changes
-        // to avoid stripping attributed text on every SwiftUI update cycle
+        // Only touch textView.font when the setting changes: the markdown preview
+        // styles text with other fonts, and assigning it restyles the whole document
         let font = settings.editorFont
-        let fontChanged = coordinator.font != font
-        coordinator.font = font
-        if textView.font != font {
+        if coordinator.font != font {
+            coordinator.font = font
             textView.font = font
-        }
-        if fontChanged {
             coordinator.rehighlight()
         }
 
