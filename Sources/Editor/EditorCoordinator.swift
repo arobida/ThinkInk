@@ -315,6 +315,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         lastLanguage = language
         lastAppearance = SettingsStore.shared.canvasThemeIdentity
         imagePlacements = []
+        quotePlacements = []
         layoutImageOverlays()
         gutterView?.setNeedsDisplay()
     }
@@ -333,17 +334,17 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         applySpacing(tv: tv, text: text, font: font)
         applyListMarkers(tv: tv, text: text, theme: theme)
         applyLinkHighlighting(tv: tv, text: text, theme: theme)
-        var placements: [MarkdownLivePreview.ImagePlacement] = []
+        var overlays = MarkdownLivePreview.Overlays()
         if language == "markdown" {
-            placements = MarkdownLivePreview.apply(
+            overlays = MarkdownLivePreview.apply(
                 to: tv.textStorage, text: text, font: font, theme: theme,
-                selection: sel, contentWidth: imageContentWidth(tv)
+                contentWidth: imageContentWidth(tv)
             )
-            previewActiveLines = MarkdownLivePreview.activeLineRange(in: ns, selection: sel)
         }
 
         tv.textStorage.endEditing()
-        imagePlacements = placements
+        imagePlacements = overlays.images
+        quotePlacements = overlays.quotes
         layoutImageOverlays()
 
         let safeLocation = min(sel.location, ns.length)
@@ -489,19 +490,12 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     /// Images the markdown preview draws over their reserved lines
     var imagePlacements: [MarkdownLivePreview.ImagePlacement] = []
     var imageOverlays: [ImageOverlayView] = []
+    var quotePlacements: [MarkdownLivePreview.QuotePlacement] = []
+    var quoteButtons: [UIButton] = []
     var imageLayoutWidth: CGFloat = 0
-
-    /// Lines whose markdown syntax the live preview currently shows
-    private var previewActiveLines = NSRange(location: NSNotFound, length: 0)
 
     func textViewDidChangeSelection(_ textView: UITextView) {
         guard let tv = textView as? EditorTextView else { return }
-        // Moving the caret to another line reveals its syntax and hides the old line's.
-        // Typing is restyled by the text change path; marked (IME) text must not be touched.
-        if language == "markdown", tv.markedTextRange == nil, tv.text == lastHighlightedText,
-           MarkdownLivePreview.activeLineRange(in: (tv.text ?? "") as NSString, selection: tv.selectedRange) != previewActiveLines {
-            rehighlight()
-        }
         tv.onCursorChange?(tv.selectedRange.location)
         scrollWrapperToCaret()
 

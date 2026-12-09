@@ -2,7 +2,7 @@ import UIKit
 
 /// Something the markdown preview draws behind text it has made invisible
 nonisolated final class MarkdownDecoration: NSObject {
-    enum Kind { case checkbox(checked: Bool), bullet, rule, codeBlock }
+    enum Kind { case checkbox(checked: Bool), bullet, rule, codeBlock, quote }
 
     static let key = NSAttributedString.Key("ItsypadMarkdownDecoration")
 
@@ -65,9 +65,20 @@ nonisolated final class MarkdownLayoutManager: NSLayoutManager {
                 UIBezierPath(ovalIn: CGRect(x: rect.midX - d / 2, y: lineRect.midY - d / 2, width: d, height: d)).fill()
             case .rule:
                 let width = container.size.width < 10_000 ? container.size.width - container.lineFragmentPadding * 2 : 400
-                let line = UIBezierPath(roundedRect: CGRect(x: origin.x + container.lineFragmentPadding, y: lineRect.midY - 1, width: width, height: 2), cornerRadius: 1)
+                let font = storage.attribute(.font, at: whole.location, effectiveRange: nil) as? UIFont ?? .systemFont(ofSize: 16)
+                deco.color.setStroke()
+                Self.squiggle(x: origin.x + container.lineFragmentPadding, midY: lineRect.midY, width: width, font: font, seed: whole.location).stroke()
+            case .quote:
+                let width = container.size.width < 10_000 ? container.size.width - container.lineFragmentPadding * 2 : rect.width + 16
+                let card = CGRect(x: origin.x + container.lineFragmentPadding, y: rect.minY - 10, width: width, height: rect.height + 20)
                 deco.color.setFill()
-                line.fill()
+                UIBezierPath(roundedRect: card, cornerRadius: 12).fill()
+                deco.markColor.setFill()
+                // Bar runs below the icon, which the editor places at the card's top-left
+                let barTop = card.minY + 38
+                if card.maxY - 10 > barTop {
+                    UIBezierPath(roundedRect: CGRect(x: card.minX + 16.5, y: barTop, width: 3, height: card.maxY - 10 - barTop), cornerRadius: 1.5).fill()
+                }
             case .codeBlock:
                 let width = container.size.width < 10_000 ? container.size.width - container.lineFragmentPadding * 2 : rect.width + 16
                 rect = CGRect(x: origin.x + container.lineFragmentPadding - 6, y: rect.minY - 6, width: width + 12, height: rect.height + 12)
@@ -75,5 +86,42 @@ nonisolated final class MarkdownLayoutManager: NSLayoutManager {
                 UIBezierPath(roundedRect: rect, cornerRadius: 10).fill()
             }
         }
+    }
+
+    /// A hand-drawn style wavy line with a loop near the start. Stroke weight and
+    /// wave height follow the text font so it matches the surrounding writing.
+    static func squiggle(x: CGFloat, midY: CGFloat, width: CGFloat, font: UIFont, seed: Int) -> UIBezierPath {
+        let path = UIBezierPath()
+        let amplitude = font.xHeight * 0.18
+        let wavelength = font.pointSize * 3.2
+        let loop = font.xHeight * 0.55
+        var rng = UInt64(truncatingIfNeeded: seed &* 2_654_435_761 &+ 1)
+        func jitter() -> CGFloat {
+            rng = rng &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return CGFloat(rng >> 33) / CGFloat(UInt32.max) - 0.5
+        }
+        path.move(to: CGPoint(x: x, y: midY))
+        // Small handwritten loop, like a pen flourish
+        let loopX = x + width * 0.12
+        path.addCurve(to: CGPoint(x: loopX, y: midY),
+                      controlPoint1: CGPoint(x: x + width * 0.05, y: midY + amplitude),
+                      controlPoint2: CGPoint(x: loopX - loop, y: midY + amplitude))
+        path.addCurve(to: CGPoint(x: loopX - loop * 0.2, y: midY),
+                      controlPoint1: CGPoint(x: loopX + loop, y: midY - loop * 1.6),
+                      controlPoint2: CGPoint(x: loopX - loop * 1.2, y: midY - loop * 1.6))
+        var cx = loopX - loop * 0.2
+        var up = true
+        while cx < x + width {
+            let step = min(wavelength / 2 * (1 + jitter() * 0.3), x + width - cx)
+            let a = amplitude * (1 + jitter() * 0.6) * (up ? -1 : 1)
+            path.addQuadCurve(to: CGPoint(x: cx + step, y: midY + jitter() * amplitude * 0.3),
+                              controlPoint: CGPoint(x: cx + step / 2, y: midY + a * 2))
+            cx += step
+            up.toggle()
+        }
+        path.lineWidth = max(1.5, font.pointSize * 0.09)
+        path.lineCapStyle = .round
+        path.lineJoinStyle = .round
+        return path
     }
 }

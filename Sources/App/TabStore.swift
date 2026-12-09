@@ -225,7 +225,9 @@ class TabStore: ObservableObject {
             let fallback = SettingsStore.shared.defaultLanguage
             if result.confidence > 0 {
                 newLang = result.lang
-            } else if self.tabs[index].language != fallback && result.lang == "plain" {
+            } else if self.tabs[index].language != fallback && self.tabs[index].language != "markdown"
+                        && result.lang == "plain" {
+                // Markdown notes read as prose; dropping them to plain would strip the live preview
                 newLang = fallback
             } else {
                 newLang = nil

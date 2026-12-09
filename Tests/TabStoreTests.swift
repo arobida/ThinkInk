@@ -222,6 +222,18 @@ extension TabStoreTests {
         XCTAssertEqual(store.tabs.first?.language, "python")
     }
 
+    func testProseDetectionKeepsMarkdownTabMarkdown() async throws {
+        let previous = SettingsStore.shared.markdownByDefault
+        SettingsStore.shared.markdownByDefault = false
+        defer { SettingsStore.shared.markdownByDefault = previous }
+        let tabID = store.tabs.first!.id
+        store.tabs[0].language = "markdown"
+        store.tabs[0].languageLocked = false
+        store.updateContent(id: tabID, content: "> A tiny, fast scratchpad that lives in your pocket. wow how")
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertEqual(store.tabs.first?.language, "markdown")
+    }
+
     func testUpdateContentWithFileURLDoesNotAutoName() {
         let tabID = store.tabs.first!.id
         store.tabs[0].fileURL = URL(fileURLWithPath: "/tmp/test.swift")

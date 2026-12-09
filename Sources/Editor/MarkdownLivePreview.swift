@@ -12,6 +12,10 @@ enum MarkdownLivePreview {
     static let image = regex(#"^(!\[[^\]\n]*\]\(attachments/([\w.-]+)\)(?:\{([^}\n]*)\})?)[ \t]*$"#)
     private static let heading = regex(#"^(#{1,6}[ \t]+)(.+)$"#)
     private static let quote = regex(#"^(>[ \t]?)(.*)$"#)
+    private static let quoteBlock = regex(#"(?:^>.*(?:\n|$))+"#)
+    /// Optional icon marker on a quote's first line: `> [!💡] text`
+    static let quoteIcon = regex(#"^(>[ \t]?)(\[!([^\]\s]+)\][ \t]?)"#)
+    static let defaultQuoteIcon = "💬"
     private static let rule = regex(#"^(?:-{3,}|\*{3,}|_{3,})[ \t]*$"#)
     private static let checkItem = regex(#"^([ \t]*)([-*] )(\[([ xX])\])( )"#)
     private static let bulletItem = regex(#"^([ \t]*)([-*])( )(?!\[[ xX]\] )"#)
@@ -21,9 +25,16 @@ enum MarkdownLivePreview {
     private static let strike = regex(#"(~~)(?=\S)(.+?)(?<=\S)~~"#)
     private static let link = regex(#"(\[)([^\]\n]+)(\]\(([^)\s]+)\))"#)
 
-    static func activeLineRange(in ns: NSString, selection: NSRange) -> NSRange {
-        let location = min(selection.location, ns.length)
-        return ns.lineRange(for: NSRange(location: location, length: min(selection.length, ns.length - location)))
+    /// A quote block the editor draws an icon button on
+    struct QuotePlacement: Equatable {
+        let range: NSRange
+        let icon: String
+    }
+
+    /// Views the editor overlays on the styled text
+    struct Overlays: Equatable {
+        var images: [ImagePlacement] = []
+        var quotes: [QuotePlacement] = []
     }
 
     /// An image line the editor draws an image over
@@ -82,16 +93,47 @@ enum MarkdownLivePreview {
         return result
     }
 
+    private static var tintCache: [String: UIColor] = [:]
+
+    /// Average colour of an emoji's pixels, so a quote card matches its icon
+    static func tintColor(for emoji: String) -> UIColor? {
+        if let cached = tintCache[emoji] { return cached }
+        let size = CGSize(width: 16, height: 16)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            (emoji as NSString).draw(in: CGRect(origin: .zero, size: size), withAttributes: [.font: UIFont.systemFont(ofSize: 13)])
+        }
+        guard let cg = image.cgImage else { return nil }
+        var pixels = [UInt8](repeating: 0, count: 16 * 16 * 4)
+        guard let ctx = CGContext(data: &pixels, width: 16, height: 16, bitsPerComponent: 8, bytesPerRow: 64,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        var r = 0.0, g = 0.0, b = 0.0, a = 0.0
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            r += Double(pixels[i]); g += Double(pixels[i + 1]); b += Double(pixels[i + 2]); a += Double(pixels[i + 3])
+        }
+        // Premultiplied sums divided by total alpha give the average opaque colour
+        guard a > 0 else { return nil }
+        let color = UIColor(red: r / a, green: g / a, blue: b / a, alpha: 1)
+        var saturation: CGFloat = 0
+        color.getHue(nil, saturation: &saturation, brightness: nil, alpha: nil)
+        // White or grey emoji (💬, 🤍) give no usable tint; the theme colour reads better
+        guard saturation > 0.2 else { return nil }
+        tintCache[emoji] = color
+        return color
+    }
+
     static let headingScales: [CGFloat] = [1.9, 1.4, 1.2, 1.1, 1.05, 1]
 
     /// Styles `storage`, which must already hold `text` with base attributes.
-    /// Syntax stays visible on the lines touched by `selection`.
+    /// Syntax is always hidden, so the preview never flips back to source.
     @discardableResult
-    static func apply(to storage: NSTextStorage, text: String, font: UIFont, theme: EditorTheme, selection: NSRange, contentWidth: CGFloat = 300) -> [ImagePlacement] {
+    static func apply(to storage: NSTextStorage, text: String, font: UIFont, theme: EditorTheme, contentWidth: CGFloat = 300) -> Overlays {
         let ns = text as NSString
         let full = NSRange(location: 0, length: ns.length)
         let dim = theme.secondaryForegroundColor
-        let activeLines = activeLineRange(in: ns, selection: selection)
         // Superlist-style prose: proportional body, monospaced only where code is
         let body = UIFont.systemFont(ofSize: font.pointSize)
         storage.addAttribute(.font, value: body, range: full)
@@ -103,18 +145,9 @@ enum MarkdownLivePreview {
             storage.addAttribute(.paragraphStyle, value: para, range: r)
         }
 
-        func isActive(_ range: NSRange) -> Bool {
-            let lines = ns.lineRange(for: range)
-            return NSIntersectionRange(lines, activeLines).length > 0 || lines.location == activeLines.location
-        }
-
         func syntax(_ range: NSRange, owner: NSRange) {
             guard range.length > 0 else { return }
-            if isActive(owner) {
-                storage.addAttribute(.foregroundColor, value: dim, range: range)
-            } else {
-                storage.addAttributes([.font: UIFont.systemFont(ofSize: 0.01), .foregroundColor: UIColor.clear], range: range)
-            }
+            storage.addAttributes([.font: UIFont.systemFont(ofSize: 0.01), .foregroundColor: UIColor.clear], range: range)
         }
 
         func decorate(_ kind: MarkdownDecoration.Kind, _ range: NSRange, color: UIColor, mark: UIColor = .clear) {
@@ -178,16 +211,50 @@ enum MarkdownLivePreview {
             syntax(m.range(at: 1), owner: m.range)
         }
         for m in quote.matches(in: text, range: full) where !inCode(m.range) {
-            storage.addAttributes([.foregroundColor: dim, .obliqueness: 0.15], range: m.range(at: 2))
-            storage.addAttribute(.foregroundColor, value: theme.accentColor, range: m.range(at: 1))
+            storage.addAttributes([
+                .foregroundColor: theme.foreground,
+                .font: UIFont.systemFont(ofSize: font.pointSize * 1.05, weight: .medium),
+            ], range: m.range(at: 2))
+            syntax(m.range(at: 1), owner: m.range)
+        }
+        // Blocks after lines, so the icon marker's hiding isn't restyled away
+        var quotes: [QuotePlacement] = []
+        for m in quoteBlock.matches(in: text, range: full) where !inCode(m.range) {
+            // Trailing newline stays out so the card ends with the last quote line
+            var block = m.range
+            if block.length > 0, ns.character(at: NSMaxRange(block) - 1) == 0x0A { block.length -= 1 }
+            guard block.length > 0 else { continue }
+            var icon = defaultQuoteIcon
+            if let marker = quoteIcon.firstMatch(in: text, range: block) {
+                icon = ns.substring(with: marker.range(at: 3))
+                syntax(marker.range(at: 2), owner: block)
+            }
+            let tint = tintColor(for: icon) ?? theme.accentColor
+            decorate(.quote, block, color: tint.withAlphaComponent(0.14), mark: tint)
+            quotes.append(QuotePlacement(range: block, icon: icon))
+            var lineStart = block.location
+            while lineStart < NSMaxRange(block) {
+                let line = ns.lineRange(for: NSRange(location: lineStart, length: 0))
+                let para = (storage.attribute(.paragraphStyle, at: lineStart, effectiveRange: nil) as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
+                // Text clears the icon column on the left
+                para.firstLineHeadIndent = 36
+                para.headIndent = 36
+                para.tailIndent = -12
+                para.paragraphSpacing = 0
+                para.paragraphSpacingBefore = lineStart == block.location ? 14 : 0
+                storage.addAttribute(.paragraphStyle, value: para, range: line)
+                lineStart = NSMaxRange(line)
+            }
+            // Extra air after the card
+            let last = ns.lineRange(for: NSRange(location: NSMaxRange(block) - 1, length: 0))
+            if let para = (storage.attribute(.paragraphStyle, at: last.location, effectiveRange: nil) as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle {
+                para.paragraphSpacing = 14
+                storage.addAttribute(.paragraphStyle, value: para, range: last)
+            }
         }
         for m in rule.matches(in: text, range: full) where !inCode(m.range) {
-            if isActive(m.range) {
-                storage.addAttribute(.foregroundColor, value: dim, range: m.range)
-            } else {
-                storage.addAttribute(.foregroundColor, value: UIColor.clear, range: m.range)
-                decorate(.rule, m.range, color: theme.accentColor.withAlphaComponent(0.35))
-            }
+            storage.addAttribute(.foregroundColor, value: UIColor.clear, range: m.range)
+            decorate(.rule, m.range, color: theme.accentColor.withAlphaComponent(0.55))
         }
         // List markers are drawn as shapes; monospaced markers keep wrapped text aligned
         for m in checkItem.matches(in: text, range: full) where !inCode(m.range) {
@@ -232,6 +299,6 @@ enum MarkdownLivePreview {
             syntax(m.range(at: 1), owner: m.range)
             syntax(m.range(at: 3), owner: m.range)
         }
-        return placements
+        return Overlays(images: placements, quotes: quotes)
     }
 }

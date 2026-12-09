@@ -9,7 +9,7 @@ extension MarkdownLivePreviewTests {
     private func styled(_ text: String, caret: Int) -> NSTextStorage {
         let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
         let storage = NSTextStorage(string: text, attributes: [.font: font])
-        MarkdownLivePreview.apply(to: storage, text: text, font: font, theme: .light, selection: NSRange(location: caret, length: 0))
+        MarkdownLivePreview.apply(to: storage, text: text, font: font, theme: .light)
         return storage
     }
 
@@ -25,9 +25,8 @@ extension MarkdownLivePreviewTests {
         XCTAssertFalse(isHidden(inactive, at: 2))
         let bold = inactive.attribute(.font, at: 2, effectiveRange: nil) as! UIFont
         XCTAssertTrue(bold.fontDescriptor.symbolicTraits.contains(.traitBold))
-
-        let active = styled(text, caret: 3)
-        XCTAssertFalse(isHidden(active, at: 0))
+        // Never reveals source, even with the caret on the line
+        XCTAssertTrue(isHidden(styled(text, caret: 3), at: 0))
     }
 
     func testHeadingScalesAndLinkCarriesURL() {
@@ -53,7 +52,7 @@ extension MarkdownLivePreviewTests {
         let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
         let text = "intro\n" + line + "\n"
         let storage = NSTextStorage(string: text, attributes: [.font: font])
-        let placements = MarkdownLivePreview.apply(to: storage, text: text, font: font, theme: .light, selection: NSRange(location: 0, length: 0), contentWidth: 200)
+        let placements = MarkdownLivePreview.apply(to: storage, text: text, font: font, theme: .light, contentWidth: 200).images
         XCTAssertEqual(placements.map(\.name), ["a.jpg"])
         XCTAssertEqual(placements.first?.widthPercent, 75)
         XCTAssertEqual(placements.first?.align, .right)
@@ -72,5 +71,23 @@ extension MarkdownLivePreviewTests {
         let plain = s.attribute(.foregroundColor, at: 13, effectiveRange: nil) as? UIColor
         XCTAssertNotNil(keyword)
         XCTAssertNotEqual(keyword, plain)
+    }
+
+    func testQuoteIconMarkerIsReadAndHidden() {
+        let font = UIFont.systemFont(ofSize: 14)
+        let text = "> [!🔥] hot take\n> more\n\n> plain"
+        let storage = NSTextStorage(string: text, attributes: [.font: font])
+        let quotes = MarkdownLivePreview.apply(to: storage, text: text, font: font, theme: .light).quotes
+        XCTAssertEqual(quotes.map(\.icon), ["🔥", MarkdownLivePreview.defaultQuoteIcon])
+        XCTAssertTrue(isHidden(storage, at: 3))
+        XCTAssertTrue(Character("🔥").isEmoji)
+        XCTAssertFalse(Character("7").isEmoji)
+    }
+
+    func testQuoteTintFollowsEmojiColour() {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+        MarkdownLivePreview.tintColor(for: "🍀")!.getRed(&r, green: &g, blue: &b, alpha: nil)
+        XCTAssertGreaterThan(g, r)
+        XCTAssertGreaterThan(g, b)
     }
 }

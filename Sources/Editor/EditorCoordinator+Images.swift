@@ -33,7 +33,7 @@ extension EditorCoordinator {
 
     /// Image heights depend on the width, so a width change needs a restyle
     func textViewDidLayout() {
-        guard let tv = textView, !imagePlacements.isEmpty else { return }
+        guard let tv = textView, !imagePlacements.isEmpty || !quotePlacements.isEmpty else { return }
         let width = imageContentWidth(tv)
         if abs(width - imageLayoutWidth) > 0.5 {
             imageLayoutWidth = width
@@ -43,6 +43,7 @@ extension EditorCoordinator {
 
     func layoutImageOverlays() {
         guard let tv = textView else { return }
+        layoutQuoteButtons(in: tv)
         while imageOverlays.count > imagePlacements.count { imageOverlays.removeLast().removeFromSuperview() }
         guard !imagePlacements.isEmpty else { return }
         let lm = tv.layoutManager
@@ -73,6 +74,65 @@ extension EditorCoordinator {
                 overlay.imageContent.backgroundColor = theme.secondaryForegroundColor.withAlphaComponent(0.15)
             }
             overlay.menu = imageMenu(for: placement)
+        }
+    }
+
+    private func layoutQuoteButtons(in tv: UITextView) {
+        while quoteButtons.count > quotePlacements.count { quoteButtons.removeLast().removeFromSuperview() }
+        guard !quotePlacements.isEmpty else { return }
+        let lm = tv.layoutManager
+        lm.ensureLayout(for: tv.textContainer)
+        let left = tv.textContainerInset.left + tv.textContainer.lineFragmentPadding
+        for (i, quote) in quotePlacements.enumerated() {
+            if i == quoteButtons.count {
+                let button = UIButton(type: .system)
+                button.titleLabel?.font = .systemFont(ofSize: 18)
+                button.addAction(UIAction { [weak self, weak button] _ in
+                    guard let self, let button, let index = self.quoteButtons.firstIndex(of: button) else { return }
+                    self.pickQuoteIcon(index)
+                }, for: .touchUpInside)
+                tv.addSubview(button)
+                quoteButtons.append(button)
+            }
+            let button = quoteButtons[i]
+            let glyph = lm.glyphIndexForCharacter(at: quote.range.location)
+            let line = lm.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            button.setTitle(quote.icon, for: .normal)
+            button.accessibilityLabel = String(localized: "editor.quote.icon", defaultValue: "Change quote icon")
+            // Centred on the quote's bar, at the card's top-left corner
+            button.frame = CGRect(x: left + 2, y: line.minY + tv.textContainerInset.top + 6, width: 32, height: 32)
+        }
+    }
+
+    private func pickQuoteIcon(_ index: Int) {
+        guard let tv = textView, index < quotePlacements.count,
+              let presenter = tv.window?.rootViewController?.topmostPresented else { return }
+        let alert = UIAlertController(
+            title: String(localized: "editor.quote.icon.title", defaultValue: "Quote icon"),
+            message: String(localized: "editor.quote.icon.message", defaultValue: "Type any emoji."),
+            preferredStyle: .alert
+        )
+        alert.addTextField { $0.text = self.quotePlacements[index].icon; $0.textAlignment = .center }
+        alert.addAction(UIAlertAction(title: String(localized: "editor.quote.icon.cancel", defaultValue: "Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "editor.quote.icon.save", defaultValue: "Save"), style: .default) { [weak self, weak alert] _ in
+            guard let self, let text = alert?.textFields?.first?.text,
+                  let emoji = text.first(where: \.isEmoji), index < self.quotePlacements.count else { return }
+            self.setQuoteIcon(String(emoji), for: self.quotePlacements[index])
+        })
+        presenter.present(alert, animated: true)
+    }
+
+    private func setQuoteIcon(_ icon: String, for quote: MarkdownLivePreview.QuotePlacement) {
+        guard let tv = textView else { return }
+        let text = tv.text ?? ""
+        let ns = text as NSString
+        guard NSMaxRange(quote.range) <= ns.length else { return }
+        let marker = icon == MarkdownLivePreview.defaultQuoteIcon ? "" : "[!\(icon)] "
+        if let m = MarkdownLivePreview.quoteIcon.firstMatch(in: text, range: quote.range) {
+            replace(m.range(at: 2), in: tv, with: marker)
+        } else if !marker.isEmpty {
+            let prefix = (ns.substring(with: NSRange(location: quote.range.location, length: min(2, quote.range.length))) == "> ") ? 2 : 1
+            replace(NSRange(location: quote.range.location + prefix, length: 0), in: tv, with: marker)
         }
     }
 
@@ -149,4 +209,16 @@ extension EditorCoordinator {
         let location = sel.location >= NSMaxRange(range) ? sel.location + delta : min(sel.location, range.location)
         tv.selectedRange = NSRange(location: max(0, min(location, (tv.text as NSString).length)), length: 0)
     }
+}
+
+extension Character {
+    /// True for pictographic emoji, not digits or # that carry the emoji property
+    var isEmoji: Bool {
+        guard let first = unicodeScalars.first else { return false }
+        return first.properties.isEmojiPresentation || (first.properties.isEmoji && unicodeScalars.count > 1)
+    }
+}
+
+extension UIViewController {
+    var topmostPresented: UIViewController { presentedViewController?.topmostPresented ?? self }
 }
