@@ -47,7 +47,7 @@ extension TabStoreTests {
         let restored = TabStore(sessionURL: tempURL)
         XCTAssertEqual(restored.tabs.count, 1)
         XCTAssertEqual(restored.tabs.first?.name, "Untitled")
-        XCTAssertEqual(restored.tabs.first?.language, "plain")
+        XCTAssertEqual(restored.tabs.first?.language, "markdown")
     }
 
     // MARK: - Corrupt session backup

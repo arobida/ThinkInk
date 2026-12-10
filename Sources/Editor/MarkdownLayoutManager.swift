@@ -76,7 +76,7 @@ nonisolated final class MarkdownLayoutManager: NSLayoutManager {
                 deco.markColor.setFill()
                 // Bar runs below the icon, which the editor places at the card's top-left
                 let barTop = card.minY + 38
-                if card.maxY - 10 > barTop {
+                if card.maxY - 10 - barTop >= 16 {
                     UIBezierPath(roundedRect: CGRect(x: card.minX + 16.5, y: barTop, width: 3, height: card.maxY - 10 - barTop), cornerRadius: 1.5).fill()
                 }
             case .codeBlock:

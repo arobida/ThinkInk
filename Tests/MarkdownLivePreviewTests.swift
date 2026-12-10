@@ -29,6 +29,15 @@ extension MarkdownLivePreviewTests {
         XCTAssertTrue(isHidden(styled(text, caret: 3), at: 0))
     }
 
+    func testWrappedChecklistIndentIsCompact() {
+        let text = "- [ ] " + String(repeating: "long text ", count: 20)
+        let s = styled(text, caret: 0)
+        let indent = (s.attribute(.paragraphStyle, at: 8, effectiveRange: nil) as! NSParagraphStyle).headIndent
+        let space = NSAttributedString(string: " ", attributes: [.font: UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)]).size().width
+        XCTAssertGreaterThan(indent, 0)
+        XCTAssertLessThan(indent, 6 * space)
+    }
+
     func testHeadingScalesAndLinkCarriesURL() {
         let text = "## Title\n[site](https://a.b)\n"
         let s = styled(text, caret: text.utf16.count)

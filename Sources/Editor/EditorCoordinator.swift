@@ -300,6 +300,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         applyLinkHighlighting(tv: tv, text: text, theme: currentTheme)
 
         tv.textStorage.endEditing()
+        resetTypingAttributes(tv, font: userFont, theme: currentTheme)
 
         let safeLocation = min(sel.location, ns.length)
         let safeLength = min(sel.length, ns.length - safeLocation)
@@ -318,6 +319,11 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         quotePlacements = []
         layoutImageOverlays()
         gutterView?.setNeedsDisplay()
+    }
+
+    private func resetTypingAttributes(_ tv: EditorTextView, font: UIFont, theme: EditorTheme) {
+        let typingPara = NSMutableParagraphStyle(); typingPara.alignment = .left
+        tv.typingAttributes = [.font: language == "markdown" ? UIFont.systemFont(ofSize: font.pointSize) : font, .foregroundColor: theme.foreground, .paragraphStyle: typingPara]
     }
 
     private func applyPlainText(tv: EditorTextView, text: String, font: UIFont, theme: EditorTheme) {
@@ -343,6 +349,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         }
 
         tv.textStorage.endEditing()
+        resetTypingAttributes(tv, font: font, theme: theme)
         imagePlacements = overlays.images
         quotePlacements = overlays.quotes
         layoutImageOverlays()
@@ -444,11 +451,12 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
             var headIndent = indent
             let cleanLine = lineText.hasSuffix("\n") ? String(lineText.dropLast()) : lineText
             if listsAllowed,
-               let match = ListHelper.parseLine(cleanLine), ListHelper.isKindEnabled(match.kind) {
+               let match = ListHelper.parseLine(cleanLine), ListHelper.isKindEnabled(match.kind), match.kind != .quote {
                 headIndent = CGFloat(match.contentStart) * spaceWidth
             }
 
             let para = NSMutableParagraphStyle()
+            para.alignment = .left
             para.headIndent = headIndent
             if extraLineSpacing > 0 {
                 para.lineSpacing = extraLineSpacing
@@ -571,7 +579,8 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
             ))
 
             let listsAllowed = language == "plain" || language == "markdown"
-            if listsAllowed, let match = ListHelper.parseLine(currentLine), ListHelper.isKindEnabled(match.kind) {
+            if listsAllowed, let match = ListHelper.parseLine(currentLine), ListHelper.isKindEnabled(match.kind),
+               match.kind != .quote || language == "markdown" {
                 if ListHelper.isEmptyItem(currentLine, match: match) {
                     let prefixRange = NSRange(location: lineRange.location, length: currentLine.utf16.count)
                     tv.replaceTextPreservingUndo(in: prefixRange, with: "")
@@ -612,7 +621,8 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
             let cleanLine = lineText.hasSuffix("\n") ? String(lineText.dropLast()) : lineText
             let listsAllowed = language == "plain" || language == "markdown"
 
-            if listsAllowed, let listMatch = ListHelper.parseLine(cleanLine), ListHelper.isKindEnabled(listMatch.kind) {
+            if listsAllowed, let listMatch = ListHelper.parseLine(cleanLine), ListHelper.isKindEnabled(listMatch.kind),
+               listMatch.kind != .quote {
                 let indent = SettingsStore.shared.indentString
                 if case .ordered(let n) = listMatch.kind, n != 1 {
                     let numStr = "\(n)"
@@ -650,7 +660,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
             let cleanLine = lineText.hasSuffix("\n") ? String(lineText.dropLast()) : lineText
             let listsAllowed = language == "plain" || language == "markdown"
 
-            if listsAllowed, let match = ListHelper.parseLine(cleanLine), ListHelper.isKindEnabled(match.kind),
+            if listsAllowed, let match = ListHelper.parseLine(cleanLine), ListHelper.isKindEnabled(match.kind), match.kind != .quote || language == "markdown",
                cursorOffset == match.contentStart {
                 let prefixRange = NSRange(location: lineRange.location, length: match.contentStart)
                 tv.replaceTextPreservingUndo(in: prefixRange, with: match.indent)

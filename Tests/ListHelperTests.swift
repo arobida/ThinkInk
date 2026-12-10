@@ -298,4 +298,31 @@ extension ListHelperTests {
     }
 
 
+
+    // MARK: - Quotes
+
+    func testParseQuote() {
+        let match = ListHelper.parseLine("> hi")
+        XCTAssertEqual(match?.kind, .quote)
+        XCTAssertEqual(match?.contentStart, 2)
+    }
+
+    func testParseQuoteNoSpace() {
+        XCTAssertEqual(ListHelper.parseLine(">hi")?.contentStart, 1)
+    }
+
+    func testParseQuoteIconMarker() {
+        let match = ListHelper.parseLine("> [!💡] hi")
+        XCTAssertEqual(match?.prefix, "> [!💡] ")
+        XCTAssertEqual(match?.kind, .quote)
+    }
+
+    func testQuoteNextPrefixAndEmpty() throws {
+        let match = try XCTUnwrap(ListHelper.parseLine("  > [!💡] hi"))
+        XCTAssertEqual(ListHelper.nextPrefix(for: match), "  > ")
+        let empty = try XCTUnwrap(ListHelper.parseLine("> "))
+        XCTAssertTrue(ListHelper.isEmptyItem("> ", match: empty))
+        let iconOnly = "> [!💡] "
+        XCTAssertTrue(ListHelper.isEmptyItem(iconOnly, match: ListHelper.parseLine(iconOnly)!))
+    }
 }

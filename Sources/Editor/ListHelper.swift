@@ -5,6 +5,7 @@ enum ListKind: Equatable {
     case ordered(Int)        // the number
     case unchecked           // - [ ]
     case checked             // - [x]
+    case quote               // > text
 }
 
 struct ListMatch: Equatable {
@@ -26,6 +27,7 @@ enum ListHelper {
         case .bullet: return store.bulletListsEnabled
         case .ordered: return store.numberedListsEnabled
         case .unchecked, .checked: return store.checklistsEnabled
+        case .quote: return true
         }
     }
 
@@ -38,6 +40,11 @@ enum ListHelper {
 
     private static let orderedRegex = try! NSRegularExpression(
         pattern: "^([ \\t]*)(\\d+)\\. ",
+        options: .anchorsMatchLines
+    )
+
+    private static let quoteRegex = try! NSRegularExpression(
+        pattern: "^([ \\t]*)(>[ \\t]?(?:\\[![^\\]\\s]+\\][ \\t]?)?)",
         options: .anchorsMatchLines
     )
 
@@ -88,6 +95,18 @@ enum ListHelper {
             )
         }
 
+        // Try quote
+        if let m = quoteRegex.firstMatch(in: line, range: fullRange) {
+            let indent = ns.substring(with: m.range(at: 1))
+            let prefix = ns.substring(with: m.range(at: 2))
+            return ListMatch(
+                indent: indent,
+                prefix: prefix,
+                kind: .quote,
+                contentStart: indent.utf16.count + prefix.utf16.count
+            )
+        }
+
         return nil
     }
 
@@ -102,6 +121,8 @@ enum ListHelper {
             marker = "\(n + 1). "
         case .unchecked, .checked:
             marker = "- [ ] "
+        case .quote:
+            marker = "> "
         }
         return match.indent + marker
     }
@@ -109,7 +130,7 @@ enum ListHelper {
     // MARK: - Empty item check
 
     static func isEmptyItem(_ line: String, match: ListMatch) -> Bool {
-        line.count <= match.contentStart
+        line.utf16.count <= match.contentStart
     }
 
     // MARK: - Toggle checkbox
@@ -155,8 +176,8 @@ enum ListHelper {
             // Bullet → checklist
             let content = String(line.dropFirst(match.contentStart))
             return match.indent + "- [ ] " + content
-        case .ordered:
-            // Ordered → checklist
+        case .ordered, .quote:
+            // Ordered/quote → checklist
             let content = String(line.dropFirst(match.contentStart))
             return match.indent + "- [ ] " + content
         }
@@ -175,7 +196,7 @@ enum ListHelper {
         case .bullet:
             let content = String(line.dropFirst(match.contentStart))
             return match.indent + content
-        case .ordered, .unchecked, .checked:
+        case .ordered, .unchecked, .checked, .quote:
             let content = String(line.dropFirst(match.contentStart))
             return match.indent + "- " + content
         }
@@ -194,7 +215,7 @@ enum ListHelper {
         case .ordered:
             let content = String(line.dropFirst(match.contentStart))
             return match.indent + content
-        case .bullet, .unchecked, .checked:
+        case .bullet, .unchecked, .checked, .quote:
             let content = String(line.dropFirst(match.contentStart))
             return match.indent + "\(number). " + content
         }

@@ -19,6 +19,7 @@ enum MarkdownLivePreview {
     private static let rule = regex(#"^(?:-{3,}|\*{3,}|_{3,})[ \t]*$"#)
     private static let checkItem = regex(#"^([ \t]*)([-*] )(\[([ xX])\])( )"#)
     private static let bulletItem = regex(#"^([ \t]*)([-*])( )(?!\[[ xX]\] )"#)
+    private static let orderedItem = regex(#"^([ \t]*)(\d+\. )"#)
     private static let code = regex(#"(`)([^`\n]+)(`)"#)
     private static let bold = regex(#"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"#)
     private static let italic = regex(#"(?<![*\w])([*_])(?=\S)([^*_\n]+?)(?<=\S)\1(?![*\w])"#)
@@ -256,6 +257,15 @@ enum MarkdownLivePreview {
             storage.addAttribute(.foregroundColor, value: UIColor.clear, range: m.range)
             decorate(.rule, m.range, color: theme.accentColor.withAlphaComponent(0.55))
         }
+        // Wrapped lines align to where content actually starts after markers are hidden or resized
+        func alignWrap(_ m: NSTextCheckingResult, contentStart: Int) {
+            let lineRange = ns.lineRange(for: m.range)
+            let width = NSAttributedString(attributedString: storage.attributedSubstring(from: NSRange(location: lineRange.location, length: contentStart - lineRange.location))).size().width
+            let para = (storage.attribute(.paragraphStyle, at: lineRange.location, effectiveRange: nil) as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
+            para.alignment = .left
+            para.headIndent = width
+            storage.addAttribute(.paragraphStyle, value: para, range: lineRange)
+        }
         // List markers are drawn as shapes; monospaced markers keep wrapped text aligned
         for m in checkItem.matches(in: text, range: full) where !inCode(m.range) {
             let checked = ns.substring(with: m.range(at: 4)) != " "
@@ -264,10 +274,15 @@ enum MarkdownLivePreview {
             // The dash disappears; the box sits where the brackets were
             storage.addAttribute(.font, value: UIFont.systemFont(ofSize: 0.01), range: m.range(at: 2))
             decorate(.checkbox(checked: checked), m.range(at: 3), color: checked ? theme.accentColor : dim, mark: theme.background)
+            alignWrap(m, contentStart: NSMaxRange(m.range))
         }
         for m in bulletItem.matches(in: text, range: full) where !inCode(m.range) {
             storage.addAttributes([.font: font, .foregroundColor: UIColor.clear], range: NSRange(location: m.range(at: 2).location, length: 2))
             decorate(.bullet, m.range(at: 2), color: theme.accentColor)
+            alignWrap(m, contentStart: NSMaxRange(m.range))
+        }
+        for m in orderedItem.matches(in: text, range: full) where !inCode(m.range) {
+            alignWrap(m, contentStart: NSMaxRange(m.range))
         }
         for m in bold.matches(in: text, range: full) where !inCode(m.range) {
             let content = m.range(at: 2)

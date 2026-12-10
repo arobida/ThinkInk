@@ -572,4 +572,20 @@ final class EditorTextView: UITextView {
             (self?.delegate as? EditorCoordinator)?.updateTheme()
         }
     }
+
+    // Hidden syntax chars use a 0.01pt font, which makes UIKit draw an oddly sized caret next to them.
+    override func caretRect(for position: UITextPosition) -> CGRect {
+        let rect = super.caretRect(for: position)
+        // Size from the nearest visible character on the line, so headings keep a tall caret
+        let ns = textStorage.string as NSString
+        let offset = offset(from: beginningOfDocument, to: position)
+        let line = ns.lineRange(for: NSRange(location: min(offset, ns.length), length: 0))
+        var visible = (typingAttributes[.font] as? UIFont) ?? font
+        for i in [offset - 1, offset] + Array(line.location..<NSMaxRange(line)) where i >= line.location && i < NSMaxRange(line) && ns.character(at: i) != 0x0A {
+            if let f = textStorage.attribute(.font, at: i, effectiveRange: nil) as? UIFont, f.pointSize > 1 { visible = f; break }
+        }
+        let h = visible?.lineHeight.rounded(.up) ?? rect.height
+        guard rect.height > h * 1.3 || rect.height < h * 0.6 else { return rect }
+        return CGRect(x: rect.minX, y: rect.maxY - h, width: rect.width, height: h)
+    }
 }
