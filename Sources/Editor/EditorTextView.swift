@@ -581,10 +581,21 @@ final class EditorTextView: UITextView {
         let offset = offset(from: beginningOfDocument, to: position)
         let line = ns.lineRange(for: NSRange(location: min(offset, ns.length), length: 0))
         var visible = (typingAttributes[.font] as? UIFont) ?? font
+        var visibleIndex: Int?
         for i in [offset - 1, offset] + Array(line.location..<NSMaxRange(line)) where i >= line.location && i < NSMaxRange(line) && ns.character(at: i) != 0x0A {
-            if let f = textStorage.attribute(.font, at: i, effectiveRange: nil) as? UIFont, f.pointSize > 1 { visible = f; break }
+            if let f = textStorage.attribute(.font, at: i, effectiveRange: nil) as? UIFont, f.pointSize > 1 { visible = f; visibleIndex = i; break }
         }
-        let h = visible?.lineHeight.rounded(.up) ?? rect.height
+        guard let visible else { return rect }
+        let h = visible.lineHeight.rounded(.up)
+        // Sit the caret on the visible text's baseline; super's rect is skewed by the tiny hidden-syntax font
+        if let visibleIndex, rect.width > 0 {
+            let glyph = layoutManager.glyphIndexForCharacter(at: visibleIndex)
+            let fragment = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let baseline = fragment.minY + layoutManager.location(forGlyphAt: glyph).y + textContainerInset.top
+            if rect.minY < baseline + 1, baseline < rect.maxY + fragment.height {
+                return CGRect(x: rect.minX, y: (baseline - visible.ascender).rounded(), width: rect.width, height: h)
+            }
+        }
         guard rect.height > h * 1.3 || rect.height < h * 0.6 else { return rect }
         return CGRect(x: rect.minX, y: rect.maxY - h, width: rect.width, height: h)
     }
