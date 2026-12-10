@@ -154,7 +154,6 @@ struct ContentView: View {
             tabStore.saveSession()
             CloudSyncEngine.shared.flushRecordMetadata()
         }
-        .tint(Color(settings.editorTheme.accentColor))
     }
 
     // MARK: - Regular layout (iPad)
@@ -349,6 +348,7 @@ struct ContentView: View {
         .toolbarBackground(sidebarThemeBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(settings.editorTheme.isDark ? .dark : .light, for: .navigationBar)
+        .tint(Color(settings.editorTheme.accentColor))
     }
 
     private var fileMenu: some View {

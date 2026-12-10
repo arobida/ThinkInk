@@ -86,6 +86,91 @@ extension EditorThemeTests {
         }
     }
 
+    /// Every catalog palette, built the way `SettingsStore.makeEditorTheme` builds it,
+    /// must yield readable text and a surface that is visibly distinct from the canvas.
+    func testEveryCatalogPaletteBuildsAReadableEditorTheme() {
+        for palette in ThemePaletteCatalog.all {
+            let theme = EditorTheme(
+                isDark: palette.isDark,
+                background: palette.background.uiColor,
+                foreground: palette.foreground.uiColor
+            )
+            let background = PaletteColor(color: Color(theme.background))
+            let context = palette.name
+
+            XCTAssertEqual(theme.isDark, palette.isDark, context)
+            XCTAssertEqual(background.hex, palette.background.hex, context)
+            XCTAssertGreaterThanOrEqual(
+                PaletteColor(color: Color(theme.foreground)).contrastRatio(with: background), 4.5, "\(context) foreground"
+            )
+            XCTAssertGreaterThanOrEqual(
+                PaletteColor(color: Color(theme.secondaryForegroundColor)).contrastRatio(with: background), 4.5,
+                "\(context) secondary foreground"
+            )
+        }
+    }
+
+    /// Settings rows, tab cards and clipboard cards draw text on the surface, not on the canvas.
+    func testTextStaysReadableOnEveryCatalogSurface() {
+        for palette in ThemePaletteCatalog.all {
+            let theme = editorTheme(for: palette)
+            let surface = PaletteColor(color: Color(theme.surfaceColor))
+            XCTAssertGreaterThanOrEqual(
+                PaletteColor(color: Color(theme.foreground)).contrastRatio(with: surface), 4.5,
+                "\(palette.name) foreground on surface"
+            )
+            XCTAssertGreaterThanOrEqual(
+                PaletteColor(color: Color(theme.secondaryForegroundColor)).contrastRatio(with: surface), 4.5,
+                "\(palette.name) secondary foreground on surface"
+            )
+        }
+    }
+
+    /// Cards and settings rows separate from the canvas by surface colour alone
+    /// (plus a faint shadow), so a surface within a few percent of the canvas is invisible.
+    func testSurfaceIsVisibleAgainstBackgroundForEveryCatalogPalette() {
+        for palette in ThemePaletteCatalog.all {
+            let theme = editorTheme(for: palette)
+            let background = PaletteColor(color: Color(theme.background))
+            let surface = PaletteColor(color: Color(theme.surfaceColor))
+            XCTAssertGreaterThanOrEqual(
+                surface.contrastRatio(with: background), 1.05,
+                "\(palette.name) surface \(surface.hex) is too close to background \(background.hex)"
+            )
+        }
+    }
+
+    /// Toolbars, navigation bars and system menus take their scheme from `isDark` and
+    /// their tint from `accentColor`, so both must read against the toolbar background.
+    func testToolbarAndMenuColoursReadAgainstEveryCatalogCanvas() {
+        for palette in ThemePaletteCatalog.all {
+            let theme = editorTheme(for: palette)
+            let background = PaletteColor(color: Color(theme.background))
+            let schemeInk = palette.isDark ? PaletteColor.white : PaletteColor.black
+            XCTAssertGreaterThanOrEqual(
+                schemeInk.contrastRatio(with: background), 4.5,
+                "\(palette.name) toolbar scheme icons"
+            )
+            XCTAssertGreaterThanOrEqual(
+                PaletteColor(color: Color(theme.accentColor)).contrastRatio(with: background), 4.5,
+                "\(palette.name) toolbar tint"
+            )
+
+            var shadowAlpha: CGFloat = 0
+            theme.shadowColor.getRed(nil, green: nil, blue: nil, alpha: &shadowAlpha)
+            XCTAssertGreaterThan(shadowAlpha, 0, "\(palette.name) shadow must be visible")
+            XCTAssertEqual(shadowAlpha, palette.isDark ? 0.28 : 0.16, accuracy: 0.001, "\(palette.name) shadow strength")
+        }
+    }
+
+    private func editorTheme(for palette: ThemePalette) -> EditorTheme {
+        EditorTheme(
+            isDark: palette.isDark,
+            background: palette.background.uiColor,
+            foreground: palette.foreground.uiColor
+        )
+    }
+
     // MARK: - Custom theme
 
     func testCustomThemePreservesProperties() {
