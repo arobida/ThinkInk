@@ -11,8 +11,8 @@ Key format: `{area}.{context}.{name}` – e.g. `menu.file.*`, `alert.save_change
 After adding new strings:
 
 1. Build (Xcode populates `Sources/Resources/Localizable.xcstrings`)
-2. `scripts/translate/push-translations.sh` (push English to Lokalise)
+2. `scripts/translation/push-translations.sh` (push English to Lokalise)
 3. Translate in Lokalise
-4. `scripts/translate/pull-translations.sh` (pull translations back)
+4. `scripts/translation/pull-translations.sh` (pull translations back)
 
 Lokalise config: `lokalise.yml` (gitignored). Copy from `lokalise.yml.example`.

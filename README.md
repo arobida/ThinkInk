@@ -54,7 +54,7 @@ cp lokalise.yml.example lokalise.yml
 Extracts English keys and values from the xcstrings file and uploads to Lokalise:
 
 ```bash
-scripts/push-translations.sh
+scripts/translation/push-translations.sh
 ```
 
 ### Pull translations from Lokalise
@@ -62,7 +62,7 @@ scripts/push-translations.sh
 Downloads all translations from Lokalise and merges them into the xcstrings file:
 
 ```bash
-scripts/pull-translations.sh
+scripts/translation/pull-translations.sh
 ```
 
 ### Adding new strings
@@ -79,9 +79,9 @@ Key format: `{area}.{context}.{name}` – e.g. `menu.file.*`, `alert.save_change
 ### Workflow after adding new strings
 
 1. Build the project – Xcode auto-populates new keys in `Localizable.xcstrings`
-2. Push source strings to Lokalise: `scripts/push-translations.sh`
+2. Push source strings to Lokalise: `scripts/translation/push-translations.sh`
 3. Translate in [Lokalise](https://app.lokalise.com) (or let translators handle it)
-4. Pull translations back: `scripts/pull-translations.sh`
+4. Pull translations back: `scripts/translation/pull-translations.sh`
 5. Build and verify
 
 ## Architecture

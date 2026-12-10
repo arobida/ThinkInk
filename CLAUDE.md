@@ -16,7 +16,7 @@ Always run `xcodegen generate` after changing `project.yml` or adding/removing s
 
 - `Sources/` – app code (App, Editor, Clipboard, Settings, TabGrid, Resources)
 - `Tests/` – unit tests
-- `scripts/` – project scripts
+- `scripts/` – project scripts; `scripts/translation/` holds the Lokalise push/pull scripts and localization rules (see its CLAUDE.md)
 - `project.yml` – XcodeGen project definition
 
 ## Conventions

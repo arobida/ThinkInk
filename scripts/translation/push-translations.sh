@@ -8,7 +8,7 @@ set -e
 # and uploads to Lokalise.
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 XCSTRINGS="$PROJECT_DIR/Sources/Resources/Localizable.xcstrings"
 CONFIG="$PROJECT_DIR/lokalise.yml"
 
