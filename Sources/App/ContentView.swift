@@ -220,18 +220,24 @@ struct ContentView: View {
         } detail: {
             editorDetail
                 .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button { showClipboard = true } label: {
                             Image(systemName: "clipboard")
                                 .scaleEffect(0.9)
                                 .offset(y: -2)
                         }
+                        .themedBarGlass(sidebarThemeSurface, foreground: Color(settings.editorTheme.accentColor))
                     }
-                    ToolbarItemGroup(placement: .topBarTrailing) {
+                    .hidingSharedGlass()
+                    ToolbarItem(placement: .topBarTrailing) {
                         fileMenu
+                            .themedBarGlass(sidebarThemeSurface, foreground: Color(settings.editorTheme.accentColor))
                     }
+                    .hidingSharedGlass()
                 }
         }
+        // Outside the .toolbar modifiers so bar items and their menus inherit the theme.
+        .tint(Color(settings.editorTheme.accentColor))
     }
 
     private func sidebarCard(for tab: TabData) -> some View {
@@ -297,24 +303,33 @@ struct ContentView: View {
         NavigationStack {
             editorDetail
                 .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        Button { showTabGrid = true } label: {
-                            Image(systemName: "square.grid.2x2")
+                    ToolbarItem(placement: .topBarLeading) {
+                        HStack(spacing: 20) {
+                            Button { showTabGrid = true } label: {
+                                Image(systemName: "square.grid.2x2")
+                            }
+                            Button { showClipboard = true } label: {
+                                Image(systemName: "clipboard")
+                                    .scaleEffect(0.9)
+                                    .offset(y: -2)
+                            }
                         }
-                        Button { showClipboard = true } label: {
-                            Image(systemName: "clipboard")
-                                .scaleEffect(0.9)
-                                .offset(y: -2)
-                        }
+                        .themedBarGlass(sidebarThemeSurface, foreground: Color(settings.editorTheme.accentColor))
                     }
-                    ToolbarItemGroup(placement: .topBarTrailing) {
-                        Button { tabStore.addNewTab() } label: {
-                            Image(systemName: "plus")
+                    .hidingSharedGlass()
+                    ToolbarItem(placement: .topBarTrailing) {
+                        HStack(spacing: 20) {
+                            Button { tabStore.addNewTab() } label: {
+                                Image(systemName: "plus")
+                            }
+                            fileMenu
                         }
-                        fileMenu
+                        .themedBarGlass(sidebarThemeSurface, foreground: Color(settings.editorTheme.accentColor))
                     }
+                    .hidingSharedGlass()
                 }
         }
+        .tint(Color(settings.editorTheme.accentColor))
     }
 
     // MARK: - Shared subviews
@@ -348,7 +363,6 @@ struct ContentView: View {
         .toolbarBackground(sidebarThemeBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(settings.editorTheme.isDark ? .dark : .light, for: .navigationBar)
-        .tint(Color(settings.editorTheme.accentColor))
     }
 
     private var fileMenu: some View {
@@ -449,5 +463,31 @@ struct TextFileDocument: FileDocument {
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: Data(content.utf8))
+    }
+}
+
+// iOS 26 bar glass follows light/dark only; these swap it for glass tinted with the theme.
+private extension View {
+    @ViewBuilder
+    func themedBarGlass(_ tint: Color, foreground: Color) -> some View {
+        if #available(iOS 26.0, *) {
+            foregroundStyle(foreground)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .glassEffect(.regular.tint(tint).interactive(), in: .capsule)
+        } else {
+            self
+        }
+    }
+}
+
+private extension ToolbarContent {
+    @ToolbarContentBuilder
+    func hidingSharedGlass() -> some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            sharedBackgroundVisibility(.hidden)
+        } else {
+            self
+        }
     }
 }

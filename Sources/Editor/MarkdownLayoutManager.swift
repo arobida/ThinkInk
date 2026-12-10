@@ -101,25 +101,41 @@ nonisolated final class MarkdownLayoutManager: NSLayoutManager {
             return CGFloat(rng >> 33) / CGFloat(UInt32.max) - 0.5
         }
         path.move(to: CGPoint(x: x, y: midY))
-        // Small handwritten loop, like a pen flourish
-        let loopX = x + width * 0.12
+        // Small handwritten loop, like a pen flourish, at a varying spot
+        let loopX = x + width * (0.08 + (jitter() + 0.5) * 0.12)
         path.addCurve(to: CGPoint(x: loopX, y: midY),
-                      controlPoint1: CGPoint(x: x + width * 0.05, y: midY + amplitude),
+                      controlPoint1: CGPoint(x: x + (loopX - x) * 0.4, y: midY + amplitude),
                       controlPoint2: CGPoint(x: loopX - loop, y: midY + amplitude))
-        path.addCurve(to: CGPoint(x: loopX - loop * 0.2, y: midY),
-                      controlPoint1: CGPoint(x: loopX + loop, y: midY - loop * 1.6),
-                      controlPoint2: CGPoint(x: loopX - loop * 1.2, y: midY - loop * 1.6))
-        var cx = loopX - loop * 0.2
+        // A pen loop at the current point, sized from the font with some wobble
+        func addLoop(at px: CGFloat, y py: CGFloat) -> CGFloat {
+            let size = loop * (0.7 + (jitter() + 0.5) * 0.6)
+            let lean = jitter() * size * 0.6
+            path.addCurve(to: CGPoint(x: px - size * 0.2, y: py),
+                          controlPoint1: CGPoint(x: px + size + lean, y: py - size * 1.6),
+                          controlPoint2: CGPoint(x: px - size * 1.2 + lean, y: py - size * 1.6))
+            return px - size * 0.2
+        }
+        var cx = addLoop(at: loopX, y: midY)
         var up = true
+        // Baseline wanders slowly, like an unruled hand
+        var drift: CGFloat = 0
         while cx < x + width {
-            let step = min(wavelength / 2 * (1 + jitter() * 0.3), x + width - cx)
-            let a = amplitude * (1 + jitter() * 0.6) * (up ? -1 : 1)
-            path.addQuadCurve(to: CGPoint(x: cx + step, y: midY + jitter() * amplitude * 0.3),
-                              controlPoint: CGPoint(x: cx + step / 2, y: midY + a * 2))
+            let step = min(wavelength / 2 * (1 + jitter() * 0.9), x + width - cx)
+            let a = amplitude * (1 + jitter() * 1.2) * (up ? -1 : 1)
+            drift = max(-amplitude, min(amplitude, drift + jitter() * amplitude * 0.6))
+            let skew = jitter() * 0.5
+            path.addQuadCurve(to: CGPoint(x: cx + step, y: midY + drift),
+                              controlPoint: CGPoint(x: cx + step * (0.5 + skew), y: midY + drift + a * 2))
             cx += step
             up.toggle()
+            // Now and then another loop, kept clear of the line's end
+            if jitter() > 0.38, cx < x + width - loop * 4 {
+                cx = addLoop(at: cx, y: midY + drift)
+            }
         }
-        path.lineWidth = max(1.5, font.pointSize * 0.09)
+        // Stroke follows the font's size and weight (regular ≈ 0, bold ≈ 0.4)
+        let weight = (font.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any])?[.weight] as? CGFloat ?? 0
+        path.lineWidth = max(1, font.pointSize * 0.09 * (1 + weight * 1.5))
         path.lineCapStyle = .round
         path.lineJoinStyle = .round
         return path
