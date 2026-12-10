@@ -130,7 +130,7 @@ struct TabGridView: View {
             .fileExporter(
                 isPresented: $showSaveAsExporter,
                 document: TextFileDocument(content: tabStore.tabs.first { $0.id == pendingCloseTabID }?.content ?? ""),
-                contentType: .plainText,
+                contentType: TextFileDocument.markdown,
                 defaultFilename: tabStore.tabs.first { $0.id == pendingCloseTabID }?.name ?? String(localized: "tab.untitled", defaultValue: "Untitled")
             ) { result in
                 if case .success(let url) = result, let id = pendingCloseTabID {

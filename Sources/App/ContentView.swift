@@ -66,7 +66,7 @@ struct ContentView: View {
         .fileExporter(
             isPresented: $showFileExporter,
             document: TextFileDocument(content: exportTab?.content ?? ""),
-            contentType: .plainText,
+            contentType: TextFileDocument.markdown,
             defaultFilename: exportTab?.name ?? String(localized: "tab.untitled", defaultValue: "Untitled")
         ) { result in
             let tabID = exportTabID
@@ -445,7 +445,8 @@ struct ContentView: View {
 }
 
 struct TextFileDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.plainText] }
+    static let markdown = UTType(filenameExtension: "md", conformingTo: .plainText) ?? .plainText
+    static var readableContentTypes: [UTType] { [markdown, .plainText] }
 
     var content: String
 
