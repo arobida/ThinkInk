@@ -49,6 +49,8 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     weak var gutterView: LineNumberGutterView?
     weak var scrollWrapper: UIScrollView? // EditorScrollWrapper
     var gutterWidthConstraint: NSLayoutConstraint?
+    var slashLocation: Int?
+    var slashQuery = ""
 
     // Custom attribute key for clickable link URLs
     static let linkURLKey = NSAttributedString.Key("ThinkInkLinkURL")
@@ -505,6 +507,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     func textViewDidChangeSelection(_ textView: UITextView) {
         guard let tv = textView as? EditorTextView else { return }
         tv.onCursorChange?(tv.selectedRange.location)
+        slashSelectionChanged()
         scrollWrapperToCaret()
 
         // Scroll vertically to keep cursor above keyboard
@@ -569,6 +572,20 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         guard let tv = textView as? EditorTextView else { return true }
         let ns = (tv.text ?? "") as NSString
+
+        // While the slash menu is open, keystrokes filter it instead of editing
+        if slashLocation != nil, handleSlashMenuInput(text, range: range) { return false }
+
+        // "/" on a blank line prefix opens the slash-command menu once inserted
+        if text == "/", range.length == 0, language == "plain" || language == "markdown" {
+            let lineStart = ns.lineRange(for: NSRange(location: range.location, length: 0)).location
+            let before = ns.substring(with: NSRange(location: lineStart, length: range.location - lineStart))
+            if before.allSatisfy({ $0 == " " || $0 == "\t" }) {
+                slashLocation = range.location
+                slashQuery = ""
+                DispatchQueue.main.async { [weak self] in self?.presentSlashMenu() }
+            }
+        }
 
         // Newline — list continuation + auto-indent
         if text == "\n" {
