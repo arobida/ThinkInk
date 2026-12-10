@@ -510,10 +510,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         slashSelectionChanged()
         scrollWrapperToCaret()
 
-        // Scroll vertically to keep cursor above keyboard
-        if tv.contentInset.bottom > 0 {
-            tv.scrollRangeToVisible(tv.selectedRange)
-        }
+        tv.scrollCaretIntoView(typing: false)
     }
 
     func textViewDidChange(_ textView: UITextView) {
@@ -526,6 +523,7 @@ class EditorCoordinator: NSObject, UITextViewDelegate {
         updateHorizontalLayout()
         gutterView?.setNeedsDisplay()
         scrollWrapperToCaret()
+        tv.scrollCaretIntoView(typing: true)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {

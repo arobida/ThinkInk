@@ -7,18 +7,29 @@ extension EditorCoordinator {
     func presentSlashMenu() {
         guard let tv = textView, slashLocation != nil else { return }
         guard !slashCommands(query: "").isEmpty else { return endSlashMenu() }
-        let bar = tv.inputAccessoryView as? SlashCommandBar ?? SlashCommandBar()
+        // Floats over the editor, pinned to the keyboard. Swapping inputAccessoryView
+        // would resize the keyboard frame and scroll the text, so it's an overlay instead.
+        guard let host = tv.superview else { return }
+        let existing = host.subviews.lazy.compactMap { $0 as? SlashCommandBar }.first
+        let bar = existing ?? SlashCommandBar()
         bar.update(query: slashQuery, commands: slashCommands(), theme: theme) { [weak self] command in
             guard let self else { return }
             let loc = self.slashLocation
             self.endSlashMenu()
             self.runSlashCommand(command, at: loc)
         }
-        if tv.inputAccessoryView !== bar {
-            tv.inputAccessoryView = bar
-            tv.reloadInputViews()
-            bar.hintScrollable()
-        }
+        guard existing == nil else { return }
+        bar.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(bar)
+        NSLayoutConstraint.activate([
+            bar.leadingAnchor.constraint(equalTo: host.safeAreaLayoutGuide.leadingAnchor, constant: 12),
+            bar.trailingAnchor.constraint(equalTo: host.safeAreaLayoutGuide.trailingAnchor, constant: -12),
+            bar.bottomAnchor.constraint(equalTo: host.keyboardLayoutGuide.topAnchor, constant: -8),
+        ])
+        bar.alpha = 0
+        bar.transform = CGAffineTransform(translationX: 0, y: 8)
+        UIView.animate(withDuration: 0.2) { bar.alpha = 1; bar.transform = .identity }
+        bar.hintScrollable()
     }
 
     /// Routes a keystroke to the open bar. Returns true if the bar consumed it.
@@ -44,9 +55,8 @@ extension EditorCoordinator {
     func endSlashMenu() {
         slashLocation = nil
         slashQuery = ""
-        guard let tv = textView, tv.inputAccessoryView is SlashCommandBar else { return }
-        tv.inputAccessoryView = nil
-        tv.reloadInputViews()
+        guard let bar = textView?.superview?.subviews.first(where: { $0 is SlashCommandBar }) else { return }
+        UIView.animate(withDuration: 0.15) { bar.alpha = 0 } completion: { _ in bar.removeFromSuperview() }
     }
 
     /// Closes the bar when the caret moves away from the "/".
@@ -136,8 +146,14 @@ final class SlashCommandBar: UIView {
     private let scroll = UIScrollView()
 
     init() {
-        super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 52))
-        autoresizingMask = .flexibleWidth
+        super.init(frame: .zero)
+        heightAnchor.constraint(equalToConstant: 52).isActive = true
+        layer.cornerRadius = 18
+        layer.cornerCurve = .continuous
+        // Same lift as the app's other floating chrome (radius 8, y 3, 0.32)
+        layer.shadowOpacity = 0.32
+        layer.shadowRadius = 8
+        layer.shadowOffset = CGSize(width: 0, height: 3)
         titleLabel.font = .preferredFont(forTextStyle: .headline)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.setContentHuggingPriority(.required, for: .horizontal)
@@ -169,6 +185,7 @@ final class SlashCommandBar: UIView {
 
     func update(query: String, commands: [EditorCoordinator.SlashCommand], theme: EditorTheme, onSelect: @escaping (EditorCoordinator.SlashCommand) -> Void) {
         backgroundColor = theme.surfaceColor
+        layer.shadowColor = theme.shadowColor.cgColor
         titleLabel.textColor = theme.foreground
         icon.tintColor = theme.foreground
         icon.accessibilityLabel = String(localized: "slash.title", defaultValue: "Format")

@@ -190,9 +190,7 @@ final class EditorTextView: UITextView {
         UIView.animate(withDuration: duration, delay: 0, options: options) {
             self.applyKeyboardOverlap(endFrame)
         } completion: { _ in
-            if self.contentInset.bottom > 0 {
-                self.scrollRangeToVisible(self.selectedRange)
-            }
+            self.scrollCaretIntoView(typing: false)
         }
     }
 
@@ -207,9 +205,48 @@ final class EditorTextView: UITextView {
         // comparing with the text view's window coordinates (multi-window iPad).
         // Rounded with a tolerance to avoid redundant inset writes from float noise.
         let overlap = (intersection.isNull ? 0 : intersection.height).rounded()
-        if abs(contentInset.bottom - overlap) >= 1 {
-            contentInset.bottom = overlap
+        // Extra room below the text so the last lines can still rise to the comfort zone
+        let padding = overlap > 0 && SettingsStore.shared.typeFocusZone ? ((bounds.height - overlap) * (1 - Self.comfortBand.upperBound)).rounded() : 0
+        if abs(contentInset.bottom - overlap - padding) >= 1 {
+            contentInset.bottom = overlap + padding
             verticalScrollIndicatorInsets.bottom = overlap
+        }
+    }
+
+    /// Type focus zone: while typing, the caret may wander within this band of the
+    /// space between the editor's top and the keyboard. Leaving it glides the caret
+    /// back to `comfortTarget`, so the text moves every few lines, not every keystroke.
+    static let comfortBand: ClosedRange<CGFloat> = 0.12...0.62
+    static let comfortTarget: CGFloat = 0.4
+
+    /// Keeps the caret visible above the keyboard. `typing` (with the setting on)
+    /// recentres it into the focus zone; taps and keyboard changes only nudge it
+    /// into view, so tapping a line never moves the text under your finger.
+    func scrollCaretIntoView(typing: Bool) {
+        guard contentInset.bottom > 0, !isTracking, !isDecelerating,
+              selectedRange.length == 0, let pos = selectedTextRange?.start else { return }
+        let caret = caretRect(for: pos)
+        guard !caret.isNull, !caret.isInfinite else { return }
+        let top = adjustedContentInset.top
+        let visible = bounds.height - top - verticalScrollIndicatorInsets.bottom
+        let caretY = caret.midY - contentOffset.y - top
+        let target: CGFloat
+        if typing, SettingsStore.shared.typeFocusZone, visible > caret.height * 4 {
+            guard !Self.comfortBand.contains(caretY / visible) else { return }
+            target = visible * Self.comfortTarget
+        } else {
+            let margin = caret.height
+            guard caretY < margin || caretY > visible - margin else { return }
+            target = caretY < margin ? margin : visible - margin
+        }
+        let maxY = max(-top, contentSize.height + adjustedContentInset.bottom - bounds.height)
+        let y = min(max(caret.midY - top - target, -top), maxY)
+        guard abs(y - contentOffset.y) >= 1 else { return }
+        guard !UIAccessibility.isReduceMotionEnabled else { contentOffset.y = y; return }
+        // Critically damped and short: settles fast with no bounce, and a new
+        // keystroke mid-glide retargets from the current position
+        UIView.animate(springDuration: 0.28, bounce: 0, options: [.allowUserInteraction, .beginFromCurrentState]) {
+            self.contentOffset.y = y
         }
     }
 
@@ -229,9 +266,7 @@ final class EditorTextView: UITextView {
         Task { [weak self] in
             guard let self, self.window != nil else { return }
             self.applyKeyboardOverlap(Self.lastKeyboardFrame)
-            if self.contentInset.bottom > 0 {
-                self.scrollRangeToVisible(self.selectedRange)
-            }
+            self.scrollCaretIntoView(typing: false)
         }
     }
 

@@ -381,9 +381,14 @@ extension EditorCoordinatorTests {
         let tv = EditorTextView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
         window.addSubview(tv)
 
-        // Keyboard covering the bottom 300pt
+        // Keyboard covering the bottom 300pt; comfort scrolling adds 38% of the 500pt above it
+        let store = SettingsStore.shared
+        let saved = store.typeFocusZone
+        defer { store.typeFocusZone = saved }
+        store.typeFocusZone = true
         tv.applyKeyboardOverlap(CGRect(x: 0, y: 500, width: 400, height: 300))
-        XCTAssertEqual(tv.contentInset.bottom, 300)
+        XCTAssertEqual(tv.verticalScrollIndicatorInsets.bottom, 300)
+        XCTAssertEqual(tv.contentInset.bottom, 490)
 
         // Keyboard hidden (below the screen)
         tv.applyKeyboardOverlap(CGRect(x: 0, y: 800, width: 400, height: 300))
@@ -392,6 +397,11 @@ extension EditorCoordinatorTests {
         // Float noise must not count as a change (jitter guard)
         tv.applyKeyboardOverlap(CGRect(x: 0, y: 500, width: 400, height: 300))
         tv.applyKeyboardOverlap(CGRect(x: 0, y: 500.0000000000001, width: 400, height: 300))
+        XCTAssertEqual(tv.contentInset.bottom, 490)
+
+        // Setting off: inset is exactly the keyboard
+        store.typeFocusZone = false
+        tv.applyKeyboardOverlap(CGRect(x: 0, y: 500, width: 400, height: 300))
         XCTAssertEqual(tv.contentInset.bottom, 300)
     }
 
